@@ -20,15 +20,20 @@ PR under review:
 Review protocol — three passes, IN THIS ORDER:
 
 1. MECHANICAL SWEEPS first. Run every checklist in the sweeps file
-   (per-function, per-test-file, comments, leftovers/metadata).
-   Produce a sweep log: one line per checklist item with findings or
-   "clean". Do this BEFORE any correctness hunting.
+   (per-function F1-F11, per-test-file T1-T13, comments C1-C7,
+   leftovers/metadata L1-L7). Produce a sweep log: one line per
+   checklist item with findings or "clean". Every hit becomes a line
+   comment with a severity label; "noted, not escalated" is not an
+   outcome. Do this BEFORE any correctness hunting.
 
 2. PRECEDENT DIFF. For anything the PR introduces that the codebase
    already has a pattern for, find the nearest sibling implementation
    and diff against it point by point (location, shape, types, env
-   vars, logging, test utilities, UI sibling props/patterns). Link
-   each divergence to the precedent's exact file/line.
+   vars, logging, test utilities, repo helpers, UI sibling
+   props/patterns). Link each divergence to the precedent's exact
+   file/line. A line-for-line mirror of the sibling is duplication to
+   share, not a clean match; what 10+ siblings already do is the
+   convention, not a divergence.
 
 3. ADVERSARIAL HUNT last. Assume the diff contains a defect and find
    it: missing/insubstantial tests for new behavior, spec/runtime/docs
@@ -58,7 +63,7 @@ APPROVE | APPROVE-WITH-COMMENTS | CHANGES_REQUESTED
 ## What NOT to change
 
 - The pass order (sweeps → precedent → hunt) and the "BEFORE any correctness hunting" line
-- The sweep-log requirement and its appendix in the output
+- The sweep-log requirement, the "every hit becomes a line comment" rule, and the appendix in the output
 - The offline / read-only policy
 - The blocker restriction ("only on the profile's four blocker categories")
 
