@@ -77,4 +77,4 @@ The final review contains: verdict, summary body, line comments grouped by file.
 - **Swallowing hits.** A sweep item that found something and logged "harmless, not escalated" has dropped a finding Mihai would have made. Report it as a `nit:` and cede it.
 - **Reviewing against the design.** Treating "the design said mirror `startRecipes`" as proof the copy is fine. The design is context; the sweeps still apply to the shape.
 - **Reviewing with inherited context.** If you touched the work, spawn the fresh reviewer (mode 2). No exceptions for "small" diffs.
-- **Padding.** If a pass finds nothing, the review gets shorter, not noisier. Mihai writes "Not even a nit again lol" when it's clean.
+- **Padding.** If a pass finds nothing, the review gets shorter, not noisier. Mihai writes "Not even a nit again lol" when it's clean. One naming comment per review, not one per file; one comment per moved function at most; no coverage requests for race-only paths.
