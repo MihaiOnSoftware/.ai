@@ -20,7 +20,7 @@ PR under review:
 Review protocol — three passes, IN THIS ORDER:
 
 1. MECHANICAL SWEEPS first. Run every checklist in the sweeps file
-   (per-function F1-F11, per-test-file T1-T13, comments C1-C7,
+   (per-function F1-F10, per-test-file T1-T13, comments C1-C7,
    leftovers/metadata L1-L7). Produce a sweep log: one line per
    checklist item with findings or "clean". Every hit becomes a line
    comment with a severity label; "noted, not escalated" is not an
