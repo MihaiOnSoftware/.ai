@@ -163,6 +163,13 @@ pr_reviews "9 COMMENTED first note" "10 CHANGES_REQUESTED"
 run_monitor
 assert "new bodyless changes-requested is reported" reported "1 new PR review(s)"
 
+reset_state
+pr_reviews "9 COMMENTED first note"
+run_monitor
+pr_reviews "9 COMMENTED first note" "10 COMMENTED"
+run_monitor
+assert "new empty-body commented review stays idle" [ "$STATUS" -eq 1 ]
+
 # ── Failed gh call ────────────────────────────────────────────────────────────
 
 reset_state
