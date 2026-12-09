@@ -166,6 +166,15 @@ fi
 
 echo "[$(now)] Watching ${REPO}#${PR_NUMBER} every ${INTERVAL}s. Ctrl+C to stop." >&2
 
+print_summary_and_exit() {
+  printf '\n=== Actionable: %s#%s at %s ===\n' "$REPO" "$PR_NUMBER" "$(now)"
+  printf '%s\n' "${SUMMARY[@]}"
+  exit 0
+}
+
+MAX_CONSECUTIVE_FAILED_POLLS=5
+CONSECUTIVE_FAILED_POLLS=0
+
 # ── Poll loop ──────────────────────────────────────────────────────────────────
 while true; do
   echo "[$(now)] Polling ${REPO}#${PR_NUMBER}..." >&2
@@ -181,10 +190,16 @@ while true; do
   fetch_pr_review_ids > "$CURRENT_PR_REVIEWS_TMP" || FAILED_CALLS+=("reviews")
 
   if [[ ${#FAILED_CALLS[@]} -gt 0 ]]; then
+    CONSECUTIVE_FAILED_POLLS=$((CONSECUTIVE_FAILED_POLLS + 1))
+    if [[ "$CONSECUTIVE_FAILED_POLLS" -ge "$MAX_CONSECUTIVE_FAILED_POLLS" ]]; then
+      SUMMARY+=("## Watch error — GitHub calls failed ${CONSECUTIVE_FAILED_POLLS} polls in a row: ${FAILED_CALLS[*]}")
+      print_summary_and_exit
+    fi
     echo "[$(now)] GitHub call(s) failed: ${FAILED_CALLS[*]} — sleeping ${INTERVAL}s." >&2
     sleep "$INTERVAL"
     continue
   fi
+  CONSECUTIVE_FAILED_POLLS=0
 
   reset_ci_reports_on_new_head "$HEAD_SHA"
 
@@ -263,9 +278,7 @@ while true; do
   fi
 
   if $ACTIONABLE; then
-    printf '\n=== Actionable: %s#%s at %s ===\n' "$REPO" "$PR_NUMBER" "$(now)"
-    printf '%s\n' "${SUMMARY[@]}"
-    exit 0
+    print_summary_and_exit
   fi
 
   echo "[$(now)] Nothing new — sleeping ${INTERVAL}s." >&2

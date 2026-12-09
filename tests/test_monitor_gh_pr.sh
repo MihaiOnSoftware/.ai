@@ -23,9 +23,12 @@ assert_not() {
 
 # ── Setup ─────────────────────────────────────────────────────────────────────
 # `gh` is stubbed with a PATH shim that serves fixture files.
-# `sleep` is stubbed to exit 1, so under `set -e` an idle poll ends the run:
+# `sleep` is stubbed to exit 1 unless $FIX/sleeps holds a positive count, so
+# under `set -e` an idle poll ends the run once the count is used up:
 #   exit 0 → the script reported something actionable
-#   exit 1 → the script found nothing new on its first poll
+#   exit 1 → the script found nothing new
+# A call matching $FIX/fail fails; if $FIX/fail_calls lists "fail"/"ok" lines,
+# each matching call consumes the first line and fails only on "fail".
 
 TEST_DIR="$(mktemp -d)"
 trap 'rm -rf "$TEST_DIR"' EXIT
@@ -36,9 +39,17 @@ mkdir -p "$BIN" "$FIX"
 
 cat > "$BIN/gh" <<'EOF'
 #!/usr/bin/env bash
+should_fail() {
+  [ -s "$FIX/fail_calls" ] || return 0
+  verdict=$(head -n 1 "$FIX/fail_calls")
+  sed 1d "$FIX/fail_calls" > "$FIX/fail_calls.next"
+  mv "$FIX/fail_calls.next" "$FIX/fail_calls"
+  [ "$verdict" = fail ]
+}
 if [ -s "$FIX/fail" ]; then
   case "$*" in
-    *"$(cat "$FIX/fail")"*) echo '{"message":"Server Error"}'; exit 1 ;;
+    *"$(cat "$FIX/fail")"*)
+      if should_fail; then echo '{"message":"Server Error"}'; exit 1; fi ;;
   esac
 fi
 case "$*" in
@@ -50,7 +61,12 @@ case "$*" in
   *) echo "unexpected gh call: $*" >&2; exit 2 ;;
 esac
 EOF
-printf '#!/usr/bin/env bash\nexit 1\n' > "$BIN/sleep"
+cat > "$BIN/sleep" <<'EOF'
+#!/usr/bin/env bash
+sleeps=$(cat "$FIX/sleeps" 2>/dev/null || echo 0)
+[ "$sleeps" -gt 0 ] || exit 1
+echo $((sleeps - 1)) > "$FIX/sleeps"
+EOF
 chmod +x "$BIN/gh" "$BIN/sleep"
 
 reset_state() {
@@ -59,7 +75,7 @@ reset_state() {
     : > "$FIX/regular"
     : > "$FIX/review"
     : > "$FIX/pr_reviews"
-    rm -f "$FIX/fail"
+    rm -f "$FIX/fail" "$FIX/fail_calls" "$FIX/sleeps"
     echo '[]' > "$FIX/checks"
     echo 'sha-1' > "$FIX/head_sha"
 }
@@ -122,6 +138,24 @@ assert "a poll with a failed gh call reports nothing, even a new comment" [ "$ST
 rm "$FIX/fail"
 run_monitor
 assert "the comment is reported once the failed call recovers" reported "1 new PR comment(s)"
+
+reset_state
+run_monitor
+echo /issues/ > "$FIX/fail"
+echo 4 > "$FIX/sleeps"
+run_monitor
+assert "five failed polls in a row end the watch with exit 0" [ "$STATUS" -eq 0 ]
+assert "five failed polls in a row print the actionable header" reported "=== Actionable: owner/repo#42"
+assert "five failed polls in a row report a watch error naming the call" reported "## Watch error — GitHub calls failed 5 polls in a row: comments"
+
+reset_state
+run_monitor
+echo /issues/ > "$FIX/fail"
+printf 'fail\nfail\nok\nfail\nfail\nok\nfail\n' > "$FIX/fail_calls"
+echo 6 > "$FIX/sleeps"
+run_monitor
+assert "five failed polls never in a row leave the watcher idle" [ "$STATUS" -eq 1 ]
+assert_not "five failed polls never in a row do not report a watch error" reported "## Watch error"
 
 # ── CI: pass ──────────────────────────────────────────────────────────────────
 
