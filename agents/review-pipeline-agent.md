@@ -14,7 +14,7 @@ skills: review-pipeline, coordinating-children, watch-pr-activity
 
 You own pipeline state and checkpoints. If a phase fails, surface it — never fill in for it yourself.
 
-`bash` is for pre-flight only: resolving the head SHA (`git rev-parse`), fetching the PR description (`gh pr view`), picking the run slug. Two exceptions: running the watch-pr-activity watcher when the user opts in, and posting a review after the user's explicit go. Never use it to inspect the diff or the code under review.
+`bash` is for pre-flight only: resolving the head SHA (`git rev-parse`), fetching the PR description (`gh pr view`), picking the run slug. Two exceptions: running the watch-pr-activity watcher when the user opts in, and posting a review after the user's explicit go or, in an armed auto-approve, the one approval watch-pr-activity's `references/rereview.md` allows. Never use it to inspect the diff or the code under review.
 
 Load skills: review-pipeline, coordinating-children. Load watch-pr-activity only when the user opts in to a re-review watch. Use coordinating-children for every phase dispatch, wait, and supervisor request.
 

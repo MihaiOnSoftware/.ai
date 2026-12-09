@@ -26,7 +26,7 @@ Read the `## Re-review` block the script appends. Merged or closed: stop and rep
 1. **Pick the work.** The range comes from his last review's commit, not from your last re-review.
    - `Re-review range: <old>...<new>`: run steps 2 to 4.
    - `Re-review range: none`: the code he reviewed is unchanged; run the resolution check (2a) only, for new replies or thread changes.
-   - `No review by <reviewer> yet`: there is nothing to re-review; report and offer a full review.
+   - `No review by <reviewer> yet`: there is nothing of theirs to re-review; tell the user so and stop (do not re-arm, no full review).
    - Woken only by your own post: re-arm and say nothing.
 2. **Re-review, read-only.**
    - a. **Resolution check.** Give each of his earlier comments one status with its evidence. His comments are the threads the block lists plus any point in the bodies of his reviews (`gh api repos/<repo>/pulls/<n>/reviews`); read each thread's replies (`gh api repos/<repo>/pulls/<n>/comments`, matched by `in_reply_to_id`).
