@@ -59,7 +59,7 @@ case "$*" in
   *"/pulls/"*"/reviews"*)   cat "$FIX/pr_reviews" ;;
   *"/compare/"*)            cat "$FIX/compare"; [ ! -e "$FIX/compare_fails" ] ;;
   "pr view"*)               cat "$FIX/pr_meta" ;;
-  "api user"*)              echo "authed-user" ;;
+  "api user"*)              echo "mihai" ;;
   *) echo "unexpected gh call: $*" >&2; exit 2 ;;
 esac
 EOF
@@ -116,7 +116,7 @@ ERR="$TEST_DIR/err"
 run_monitor() {
     set +e
     PATH="$BIN:$PATH" FIX="$FIX" MONITOR_GH_PR_STATE_ROOT="$TEST_DIR/state" \
-        bash "$SCRIPT" owner/repo 42 --reviewer mihai "$@" > "$OUT" 2> "$ERR"
+        bash "$SCRIPT" owner/repo 42 "$@" > "$OUT" 2> "$ERR"
     STATUS=$?
     set -e
 }
@@ -330,6 +330,11 @@ reset_state
 run_monitor --rereview always
 assert "an unknown re-review mode is rejected with usage" grep -q "Unknown --rereview mode: always" "$ERR"
 assert_not "an unknown re-review mode does not start watching" grep -q "Watching" "$ERR"
+
+reset_state
+run_monitor --reviewer someone
+assert "--reviewer is rejected as an unknown option" grep -q "Unknown option: --reviewer" "$ERR"
+assert "--reviewer exits with usage status" [ "$STATUS" -eq 1 ]
 
 # ── Summary ───────────────────────────────────────────────────────────────────
 

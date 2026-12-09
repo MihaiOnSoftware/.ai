@@ -5,11 +5,11 @@ set -euo pipefail
 # Reviewer-side watcher: poll a PR you are REVIEWING (not authoring) for events
 # that need the reviewer's attention. Exits 0 with a summary on the first one.
 #
-# Usage: monitor-gh-pr-review.sh <REPO> <PR_NUMBER> [--interval <seconds>] [--reviewer <login>] [--rereview <mode>]
+# Usage: monitor-gh-pr-review.sh <REPO> <PR_NUMBER> [--interval <seconds>] [--rereview <mode>]
 
 usage() {
   cat >&2 <<'EOF'
-Usage: monitor-gh-pr-review.sh <REPO> <PR_NUMBER> [--interval <seconds>] [--reviewer <login>] [--rereview <mode>]
+Usage: monitor-gh-pr-review.sh <REPO> <PR_NUMBER> [--interval <seconds>] [--rereview <mode>]
 
 Monitor a PR you are REVIEWING for events that need reviewer attention.
 For a PR you authored, use monitor-gh-pr.sh instead — it watches CI.
@@ -18,8 +18,6 @@ Arguments:
   REPO        Repository in owner/repo format (e.g. MaintainX/maintainx)
   PR_NUMBER   Pull request number
   --interval  Polling interval in seconds (default: 300)
-  --reviewer  Login whose re-review requests and dismissed reviews get flagged
-              (default: the gh-authenticated user)
   --rereview  Opt-in re-review mode: confirm | auto-approve. Adds a re-review
               block (last verdict, range to re-review, the reviewer's threads)
               to every report. The script itself never posts anything.
@@ -42,7 +40,6 @@ EOF
 REPO=""
 PR_NUMBER=""
 INTERVAL=300
-REVIEWER=""
 REREVIEW=""
 
 while [[ $# -gt 0 ]]; do
@@ -50,11 +47,6 @@ while [[ $# -gt 0 ]]; do
     --interval)
       [[ -z "${2:-}" ]] && { echo "--interval requires a value" >&2; usage; }
       INTERVAL="$2"
-      shift 2
-      ;;
-    --reviewer)
-      [[ -z "${2:-}" ]] && { echo "--reviewer requires a value" >&2; usage; }
-      REVIEWER="$2"
       shift 2
       ;;
     --rereview)
@@ -82,14 +74,7 @@ done
 
 [[ -z "$REPO" || -z "$PR_NUMBER" ]] && usage
 
-if [[ -z "$REVIEWER" ]]; then
-  REVIEWER=$(gh api user --jq '.login' 2>/dev/null || true)
-fi
-
-if [[ -n "$REREVIEW" && -z "$REVIEWER" ]]; then
-  echo "--rereview needs a reviewer: pass --reviewer <login> or authenticate gh" >&2
-  exit 1
-fi
+REVIEWER=$(gh api user --jq '.login' 2>/dev/null || true)
 
 # ── State directory ────────────────────────────────────────────────────────────
 SLUG=$(printf '%s' "$REPO" | tr '/' '-')
@@ -261,7 +246,7 @@ rereview_block() {
   fi
 }
 
-echo "[$(now)] Watching ${REPO}#${PR_NUMBER} every ${INTERVAL}s (reviewer: ${REVIEWER:-none}, re-review: ${REREVIEW:-off}). Ctrl+C to stop." >&2
+echo "[$(now)] Watching ${REPO}#${PR_NUMBER} every ${INTERVAL}s (reviewer: ${REVIEWER}, re-review: ${REREVIEW:-off}). Ctrl+C to stop." >&2
 
 print_summary_and_exit() {
   printf '\n=== Actionable: %s#%s at %s ===\n' "$REPO" "$PR_NUMBER" "$(now)"
@@ -338,7 +323,7 @@ while true; do
   OLD_REQUESTED=$(cat "$REQUESTED_FILE" 2>/dev/null || true)
   if [[ "$NEW_REQUESTED" != "$OLD_REQUESTED" ]]; then
     SUMMARY+=("## Review requests changed — was [$(list_display "$OLD_REQUESTED")], now [$(list_display "$NEW_REQUESTED")]")
-    if [[ -n "$REVIEWER" ]] && list_contains "$NEW_REQUESTED" "$REVIEWER" && ! list_contains "$OLD_REQUESTED" "$REVIEWER"; then
+    if list_contains "$NEW_REQUESTED" "$REVIEWER" && ! list_contains "$OLD_REQUESTED" "$REVIEWER"; then
       SUMMARY+=("  🔔  Re-review requested from ${REVIEWER}")
     fi
     SUMMARY+=("")
