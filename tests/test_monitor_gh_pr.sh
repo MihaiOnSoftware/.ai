@@ -3,7 +3,7 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-SCRIPT="${MONITOR_SCRIPT:-$SCRIPT_DIR/../skills/monitor-gh-pr/scripts/monitor-gh-pr.sh}"
+SCRIPT="${MONITOR_SCRIPT:-$SCRIPT_DIR/../skills/watch-pr-activity/scripts/monitor-gh-pr.sh}"
 
 PASS=0
 FAIL=0

@@ -250,9 +250,9 @@ rereview_block() {
   if [[ -n "$threads" ]]; then echo "$threads"; else echo "  •  none"; fi
 
   if [[ "$REREVIEW" == "auto-approve" ]]; then
-    echo "  Next: re-review per monitor-gh-pr references/rereview.md. Only an empty-body approval may go up without asking, and only on a clean gate; everything else needs ${REVIEWER}'s explicit go."
+    echo "  Next: re-review per watch-pr-activity's references/rereview.md. Only an empty-body approval may go up without asking, and only on a clean gate; everything else needs ${REVIEWER}'s explicit go."
   else
-    echo "  Next: re-review per monitor-gh-pr references/rereview.md. Post nothing without ${REVIEWER}'s explicit go."
+    echo "  Next: re-review per watch-pr-activity's references/rereview.md. Post nothing without ${REVIEWER}'s explicit go."
   fi
 }
 

@@ -33,7 +33,7 @@ The four reviewers, by the names used throughout:
 4. **PR description as text**: reviewers work offline, so resolve a PR URL or number to text yourself (e.g. `gh pr view`). With nothing available, tell the reviewers to treat the commit messages as the description.
 5. **Run slug**: a short identifier (branch name or PR number). Every file this run writes is `<wip>-<name>.md`, where `<wip>` is `~/.ai/wip/review-pipeline-<slug>-<YYYY-MM-DD>`, so two same-day runs don't collide.
 
-On a `monitor-gh-pr` re-review wake (the request carries its `## Re-review` block), read [references/delta-rereview.md](references/delta-rereview.md) before Phase 1.
+On a `watch-pr-activity` re-review wake (the request carries its `## Re-review` block), read [references/delta-rereview.md](references/delta-rereview.md) before Phase 1.
 
 ## Pipeline
 
@@ -96,7 +96,7 @@ Surface to the user:
 
 Then wait for the user's direction. The user decides whether to post, revise or discard, and posting happens only on the user's word.
 
-Once the user's review is up, you may offer the `monitor-gh-pr` re-review watch (its `references/rereview.md`), and start it only when the user asks.
+Once the user's review is up, you may offer the `watch-pr-activity` re-review watch (its `references/rereview.md`), and start it only when the user asks.
 
 ## Failure Handling
 
