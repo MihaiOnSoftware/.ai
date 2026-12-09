@@ -336,6 +336,13 @@ run_monitor --reviewer someone
 assert "--reviewer is rejected as an unknown option" grep -q "Unknown option: --reviewer" "$ERR"
 assert "--reviewer exits with usage status" [ "$STATUS" -eq 1 ]
 
+reset_state
+echo "api user" > "$FIX/fail"
+run_monitor
+assert "an unresolvable gh user exits 1" [ "$STATUS" -eq 1 ]
+assert "an unresolvable gh user tells the user to check gh auth" grep -q "cannot resolve the gh user: run gh auth status" "$ERR"
+assert_not "an unresolvable gh user does not start watching" grep -q "Watching" "$OUT" "$ERR"
+
 # ── Summary ───────────────────────────────────────────────────────────────────
 
 echo ""

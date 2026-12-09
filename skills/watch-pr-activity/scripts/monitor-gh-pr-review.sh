@@ -74,7 +74,10 @@ done
 
 [[ -z "$REPO" || -z "$PR_NUMBER" ]] && usage
 
-REVIEWER=$(gh api user --jq '.login' 2>/dev/null || true)
+if ! REVIEWER=$(gh api user --jq '.login' 2>/dev/null) || [[ -z "$REVIEWER" ]]; then
+  echo "cannot resolve the gh user: run gh auth status" >&2
+  exit 1
+fi
 
 # ── State directory ────────────────────────────────────────────────────────────
 SLUG=$(printf '%s' "$REPO" | tr '/' '-')
