@@ -71,8 +71,7 @@ REVIEW_IDS_FILE="$STATE_DIR/review_ids"
 PR_REVIEWS_IDS_FILE="$STATE_DIR/pr_review_ids"
 INITIALIZED_FILE="$STATE_DIR/initialized"
 HEAD_SHA_FILE="$STATE_DIR/head_sha"
-CI_PASS_REPORTED_FILE="$STATE_DIR/ci_pass_reported"
-CI_FAIL_REPORTED_FILE="$STATE_DIR/ci_fail_reported"
+REPORTED_STATUS_FILE="$STATE_DIR/reported_status"
 
 CURRENT_REGULAR_TMP=$(mktemp)
 CURRENT_REVIEW_TMP=$(mktemp)
@@ -119,23 +118,56 @@ fetch_ci_checks() {
   return "$status"
 }
 
-# CI pass/fail is reported once per head commit. A new push starts a new CI run,
-# so its result must be reported even if it matches the previous head's.
-reset_ci_reports_on_new_head() {
+# The CI line is reported per head commit. A new push starts a new CI run,
+# so its line must be reported even if it matches the previous head's.
+reset_reported_status_on_new_head() {
   local head="$1" prev
   prev=$(cat "$HEAD_SHA_FILE" 2>/dev/null || true)
   if [[ "$head" != "$prev" ]]; then
-    rm -f "$CI_PASS_REPORTED_FILE" "$CI_FAIL_REPORTED_FILE"
+    rm -f "$REPORTED_STATUS_FILE"
     echo "$head" > "$HEAD_SHA_FILE"
   fi
 }
 
-failure_signature() {
-  echo "$1" | jq -c '[.[] | select(.bucket == "fail") | .name] | sort'
+CI_LINE_JQ=$(cat <<'EOF'
+def names($bucket): [.[] | select(.bucket == $bucket) | .name] | sort;
+def count($label; $names):
+  "\($names | length) \($label)"
+  + (if ($names | length) > 0 then " (\($names | join(", ")))" else "" end);
+def pending: [.[] | select(
+  .bucket != "pass" and .bucket != "fail" and
+  .bucket != "skipping" and .bucket != "cancel" and
+  .state != "WAITING"
+)];
+def gates: [.[] | select(.state == "WAITING")] | length;
+if length == 0 then "CI: no checks"
+else
+  "CI: \(names("pass") | length) passed, "
+  + "\(count("failing"; names("fail"))), "
+  + "\(count("cancelled"; names("cancel"))), "
+  + "\(names("skipping") | length) skipped, "
+  + "\(pending | length) pending of \(length) checks"
+  + (if gates > 0 then " (\(gates) awaiting manual approval)" else "" end)
+end
+EOF
+)
+
+ci_pending_count() {
+  echo "$1" | sed -E 's/.* ([0-9]+) pending of [0-9]+ checks.*/\1/'
 }
 
-failure_already_reported() {
-  [[ "$1" == "$(cat "$CI_FAIL_REPORTED_FILE" 2>/dev/null || true)" ]]
+ci_failing_part() {
+  [[ -n "$1" ]] || { echo "0 failing"; return; }
+  echo "$1" | sed -E 's/^CI: [0-9]+ passed, (.*), [0-9]+ cancelled.*/\1/'
+}
+
+ci_line_wakes() {
+  local line="$1" stored="$2"
+  if [[ "$(ci_pending_count "$line")" -eq 0 ]]; then
+    [[ "$line" != "$stored" ]]
+  else
+    [[ "$(ci_failing_part "$line")" != "$(ci_failing_part "$stored")" ]]
+  fi
 }
 
 # IDs present in $2 but absent from $1 (both are file paths).
@@ -206,47 +238,17 @@ while true; do
   fi
 
   HEAD_SHA=$(echo "$PR_META" | jq -r '.headRefOid')
-  reset_ci_reports_on_new_head "$HEAD_SHA"
+  reset_reported_status_on_new_head "$HEAD_SHA"
 
   # CI checks
-  TOTAL=$(echo "$CI_JSON" | jq 'length')
+  CI_LINE=$(echo "$CI_JSON" | jq -r "$CI_LINE_JQ")
+  STORED_CI_LINE=$(head -n 1 "$REPORTED_STATUS_FILE" 2>/dev/null || true)
 
-  if [[ "$TOTAL" -gt 0 ]]; then
-    FAILED=$(echo "$CI_JSON" | jq '[.[] | select(.bucket == "fail")] | length')
-    # Exclude state=WAITING (manual approval gates) — they never self-resolve
-    PENDING=$(echo "$CI_JSON" | jq '[.[] | select(
-      .bucket != "pass" and .bucket != "fail" and
-      .bucket != "skipping" and .bucket != "cancel" and
-      .state != "WAITING"
-    )] | length')
-    WAITING=$(echo "$CI_JSON" | jq '[.[] | select(.state == "WAITING")] | length')
-
-    if [[ "$FAILED" -gt 0 ]]; then
-      FAIL_SIG=$(failure_signature "$CI_JSON")
-      if ! failure_already_reported "$FAIL_SIG"; then
-        SUMMARY+=("## CI Failing — ${FAILED} of ${TOTAL} checks failed")
-        while IFS= read -r name; do
-          SUMMARY+=("  ❌  ${name}")
-        done < <(echo "$CI_JSON" | jq -r '.[] | select(.bucket == "fail") | .name')
-        SUMMARY+=("")
-        echo "$FAIL_SIG" > "$CI_FAIL_REPORTED_FILE"
-        rm -f "$CI_PASS_REPORTED_FILE"
-        ACTIONABLE=true
-      fi
-    elif [[ "$PENDING" -eq 0 ]]; then
-      if [[ ! -f "$CI_PASS_REPORTED_FILE" ]]; then
-        PASSED=$(echo "$CI_JSON" | jq '[.[] | select(.bucket == "pass")] | length')
-        if [[ "$WAITING" -gt 0 ]]; then
-          SUMMARY+=("## CI Passed — ${PASSED} of ${TOTAL} checks ✅ (${WAITING} manual gate(s) awaiting approval)")
-        else
-          SUMMARY+=("## CI Passed — ${PASSED} of ${TOTAL} checks ✅")
-        fi
-        SUMMARY+=("")
-        touch "$CI_PASS_REPORTED_FILE"
-        rm -f "$CI_FAIL_REPORTED_FILE"
-        ACTIONABLE=true
-      fi
-    fi
+  if [[ "$CI_LINE" != "CI: no checks" ]] && ci_line_wakes "$CI_LINE" "$STORED_CI_LINE"; then
+    SUMMARY+=("## ${CI_LINE}")
+    SUMMARY+=("")
+    echo "$CI_LINE" > "$REPORTED_STATUS_FILE"
+    ACTIONABLE=true
   fi
 
   # Regular PR comments

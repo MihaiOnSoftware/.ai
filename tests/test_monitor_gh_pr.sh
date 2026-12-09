@@ -224,32 +224,32 @@ assert_not "five polls on a PR with no checks do not report a watch error" repor
 reset_state
 echo '[{"name":"lint","state":"COMPLETED","bucket":"pass"}]' > "$FIX/checks"
 run_monitor
-assert "CI pass is reported" reported "CI Passed — 1 of 1 checks"
+assert "CI pass is reported" reported "CI: 1 passed, 0 failing, 0 cancelled, 0 skipped, 0 pending of 1 checks"
 
 run_monitor
 assert "CI pass is not re-reported on the same head" [ "$STATUS" -eq 1 ]
 
 pr_meta OPEN sha-2
 run_monitor
-assert "CI pass is reported again after a new push" reported "CI Passed — 1 of 1 checks"
+assert "CI pass is reported again after a new push" reported "CI: 1 passed, 0 failing, 0 cancelled, 0 skipped, 0 pending of 1 checks"
 
 # ── CI: fail ──────────────────────────────────────────────────────────────────
 
 reset_state
 echo '[{"name":"lint","state":"COMPLETED","bucket":"fail"}]' > "$FIX/checks"
 run_monitor
-assert "CI fail is reported" reported "CI Failing — 1 of 1 checks failed"
+assert "CI fail is reported" reported "CI: 0 passed, 1 failing (lint), 0 cancelled, 0 skipped, 0 pending of 1 checks"
 
 run_monitor
 assert "same CI fail is not re-reported on the same head" [ "$STATUS" -eq 1 ]
 
 pr_meta OPEN sha-2
 run_monitor
-assert "same CI fail is reported again after a new push" reported "CI Failing — 1 of 1 checks failed"
+assert "same CI fail is reported again after a new push" reported "CI: 0 passed, 1 failing (lint), 0 cancelled, 0 skipped, 0 pending of 1 checks"
 
 echo '[{"name":"lint","state":"COMPLETED","bucket":"fail"},{"name":"unit","state":"COMPLETED","bucket":"fail"}]' > "$FIX/checks"
 run_monitor
-assert "changed failing set is reported on the same head" reported "CI Failing — 2 of 2 checks failed"
+assert "changed failing set is reported on the same head" reported "2 failing (lint, unit)"
 
 # ── CI: fail signature is not fooled by commas in check names ─────────────────
 
@@ -258,7 +258,7 @@ echo '[{"name":"a,b","state":"COMPLETED","bucket":"fail"}]' > "$FIX/checks"
 run_monitor
 echo '[{"name":"a","state":"COMPLETED","bucket":"fail"},{"name":"b","state":"COMPLETED","bucket":"fail"}]' > "$FIX/checks"
 run_monitor
-assert "comma-containing check name does not collide with split names" reported "CI Failing — 2 of 2 checks failed"
+assert "comma-containing check name does not collide with split names" reported "2 failing (a, b)"
 
 # ── CI: fail → pass → fail transitions ───────────────────────────────────────
 
@@ -267,10 +267,10 @@ echo '[{"name":"lint","state":"COMPLETED","bucket":"fail"}]' > "$FIX/checks"
 run_monitor
 echo '[{"name":"lint","state":"COMPLETED","bucket":"pass"}]' > "$FIX/checks"
 run_monitor
-assert "fail then pass on the same head reports the pass" reported "CI Passed — 1 of 1 checks"
+assert "fail then pass on the same head reports the pass" reported "1 passed, 0 failing"
 echo '[{"name":"lint","state":"COMPLETED","bucket":"fail"}]' > "$FIX/checks"
 run_monitor
-assert "pass then fail on the same head reports the fail" reported "CI Failing — 1 of 1 checks failed"
+assert "pass then fail on the same head reports the fail" reported "0 passed, 1 failing (lint)"
 
 # ── PR state ──────────────────────────────────────────────────────────────────
 
