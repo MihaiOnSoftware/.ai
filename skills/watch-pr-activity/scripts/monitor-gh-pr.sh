@@ -84,29 +84,45 @@ now() { date '+%H:%M:%S'; }
 
 fetch_regular_ids() {
   gh api "/repos/${REPO}/issues/${PR_NUMBER}/comments" --paginate \
-    --jq '.[].id' 2>/dev/null || true
+    --jq '.[].id' 2>/dev/null
 }
 
 fetch_review_ids() {
   gh api "/repos/${REPO}/pulls/${PR_NUMBER}/comments" --paginate \
-    --jq '.[].id' 2>/dev/null || true
+    --jq '.[].id' 2>/dev/null
 }
 
 fetch_pr_review_ids() {
   gh api "/repos/${REPO}/pulls/${PR_NUMBER}/reviews" --paginate \
-    --jq '[.[] | select(.body != "")] | .[].id' 2>/dev/null || true
+    --jq '[.[] | select(.body != "")] | .[].id' 2>/dev/null
 }
 
 fetch_head_sha() {
-  gh pr view "$PR_NUMBER" --repo "$REPO" --json headRefOid --jq '.headRefOid' 2>/dev/null || true
+  local sha
+  sha=$(gh pr view "$PR_NUMBER" --repo "$REPO" --json headRefOid --jq '.headRefOid' 2>/dev/null) || return 1
+  [[ -n "$sha" ]] || return 1
+  echo "$sha"
+}
+
+fetch_ci_checks() {
+  local out err_file status=1
+  err_file=$(mktemp)
+  out=$(gh pr checks "$PR_NUMBER" --repo "$REPO" --json name,state,bucket 2>"$err_file") || true
+  if echo "$out" | jq -e 'type == "array"' >/dev/null 2>&1; then
+    echo "$out"
+    status=0
+  elif grep -q 'no checks reported' "$err_file"; then
+    echo '[]'
+    status=0
+  fi
+  rm -f "$err_file"
+  return "$status"
 }
 
 # CI pass/fail is reported once per head commit. A new push starts a new CI run,
 # so its result must be reported even if it matches the previous head's.
 reset_ci_reports_on_new_head() {
-  local head prev
-  head=$(fetch_head_sha)
-  [[ -z "$head" ]] && return
+  local head="$1" prev
   prev=$(cat "$HEAD_SHA_FILE" 2>/dev/null || true)
   if [[ "$head" != "$prev" ]]; then
     rm -f "$CI_PASS_REPORTED_FILE" "$CI_FAIL_REPORTED_FILE"
@@ -157,10 +173,22 @@ while true; do
   ACTIONABLE=false
   SUMMARY=()
 
-  reset_ci_reports_on_new_head
+  FAILED_CALLS=()
+  HEAD_SHA=$(fetch_head_sha) || FAILED_CALLS+=("head")
+  CI_JSON=$(fetch_ci_checks) || FAILED_CALLS+=("checks")
+  fetch_regular_ids   > "$CURRENT_REGULAR_TMP"    || FAILED_CALLS+=("comments")
+  fetch_review_ids    > "$CURRENT_REVIEW_TMP"     || FAILED_CALLS+=("review-comments")
+  fetch_pr_review_ids > "$CURRENT_PR_REVIEWS_TMP" || FAILED_CALLS+=("reviews")
+
+  if [[ ${#FAILED_CALLS[@]} -gt 0 ]]; then
+    echo "[$(now)] GitHub call(s) failed: ${FAILED_CALLS[*]} — sleeping ${INTERVAL}s." >&2
+    sleep "$INTERVAL"
+    continue
+  fi
+
+  reset_ci_reports_on_new_head "$HEAD_SHA"
 
   # CI checks
-  CI_JSON=$(gh pr checks "$PR_NUMBER" --repo "$REPO" --json name,state,bucket 2>/dev/null || echo "[]")
   TOTAL=$(echo "$CI_JSON" | jq 'length')
 
   if [[ "$TOTAL" -gt 0 ]]; then
@@ -202,7 +230,6 @@ while true; do
   fi
 
   # Regular PR comments
-  fetch_regular_ids > "$CURRENT_REGULAR_TMP"
   NEW_REGULAR=$(new_ids "$REGULAR_IDS_FILE" "$CURRENT_REGULAR_TMP")
 
   if [[ -n "$NEW_REGULAR" ]]; then
@@ -214,7 +241,6 @@ while true; do
   fi
 
   # Inline review comments
-  fetch_review_ids > "$CURRENT_REVIEW_TMP"
   NEW_REVIEW=$(new_ids "$REVIEW_IDS_FILE" "$CURRENT_REVIEW_TMP")
 
   if [[ -n "$NEW_REVIEW" ]]; then
@@ -226,7 +252,6 @@ while true; do
   fi
 
   # PR reviews (top-level review submissions, e.g. bugbot, approve/request-changes)
-  fetch_pr_review_ids > "$CURRENT_PR_REVIEWS_TMP"
   NEW_PR_REVIEWS=$(new_ids "$PR_REVIEWS_IDS_FILE" "$CURRENT_PR_REVIEWS_TMP")
 
   if [[ -n "$NEW_PR_REVIEWS" ]]; then

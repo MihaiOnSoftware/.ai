@@ -36,6 +36,11 @@ mkdir -p "$BIN" "$FIX"
 
 cat > "$BIN/gh" <<'EOF'
 #!/usr/bin/env bash
+if [ -s "$FIX/fail" ]; then
+  case "$*" in
+    *"$(cat "$FIX/fail")"*) echo '{"message":"Server Error"}'; exit 1 ;;
+  esac
+fi
 case "$*" in
   *"/issues/"*"/comments"*) cat "$FIX/regular" ;;
   *"/pulls/"*"/comments"*)  cat "$FIX/review" ;;
@@ -54,6 +59,7 @@ reset_state() {
     : > "$FIX/regular"
     : > "$FIX/review"
     : > "$FIX/pr_reviews"
+    rm -f "$FIX/fail"
     echo '[]' > "$FIX/checks"
     echo 'sha-1' > "$FIX/head_sha"
 }
@@ -103,6 +109,19 @@ echo 10 >> "$FIX/pr_reviews"
 run_monitor
 assert "new inline review comment is reported" reported "1 new inline review comment(s)"
 assert "new PR review is reported" reported "1 new PR review(s)"
+
+# ── Failed gh call ────────────────────────────────────────────────────────────
+
+reset_state
+run_monitor
+echo 101 > "$FIX/regular"
+echo /reviews > "$FIX/fail"
+run_monitor
+assert "a poll with a failed gh call reports nothing, even a new comment" [ "$STATUS" -eq 1 ]
+
+rm "$FIX/fail"
+run_monitor
+assert "the comment is reported once the failed call recovers" reported "1 new PR comment(s)"
 
 # ── CI: pass ──────────────────────────────────────────────────────────────────
 
