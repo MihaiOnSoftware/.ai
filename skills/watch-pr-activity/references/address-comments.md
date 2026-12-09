@@ -41,7 +41,7 @@ gh pr view <n> --repo <repo> --json reviewDecision,latestReviews,reviewRequests
 
 ## Re-arm until done
 
-Re-arm the watcher after every wake until all three hold, then stop and report:
+Re-arm the watcher after every wake until all three hold or the PR merges or closes, then stop and report:
 
 - `reviewDecision` is `APPROVED`
 - no unresolved review threads
