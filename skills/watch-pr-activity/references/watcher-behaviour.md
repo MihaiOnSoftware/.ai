@@ -9,4 +9,4 @@ What each event should and should not do, for telling a real bug from expected b
 - **Dismissals fire on the state change** (reviewer): a review already dismissed at baseline never fires.
 - **Re-review requests fire when the reviewer enters the requested set** after the watch starts; a request already pending at baseline never fires.
 - **A force-push or rebase** shows as `force-push or rebase: <old> → <new>` instead of a commit list.
-- **API failures read as "nothing new"**, except an HTTP error body leaking into the output, which is a bug.
+- **Failed calls** compare and advance nothing; five failed polls in a row end the watch with `## Watch error`; no checks reported is not a failure.

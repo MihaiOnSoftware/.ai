@@ -29,7 +29,7 @@ A script polls the PR and exits 0 with a summary on stdout at the first actionab
 
 Your role is **author** when the PR's author is the gh user (`gh api user --jq .login`), **reviewer** otherwise. If the user wants both CI and review events, ask which role to watch as.
 
-Done when you have the repo, the PR number and the role. If `gh pr view` finds no PR or the URL does not parse, ask the user for the PR URL. If `gh auth status` fails, report it and stop: the scripts read API failures as "nothing new" and would watch in silence.
+Done when you have the repo, the PR number and the role. If `gh pr view` finds no PR or the URL does not parse, ask the user for the PR URL. If `gh auth status` fails, report it and stop.
 
 ## Step 2 — Launch the Watcher
 
