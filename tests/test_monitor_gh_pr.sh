@@ -244,6 +244,13 @@ run_monitor
 assert "a merged PR ends the watch with exit 0" [ "$STATUS" -eq 0 ]
 assert "a merged PR is reported and ends the watch" reported "## PR is MERGED"
 
+reset_state
+run_monitor
+pr_meta CLOSED sha-1
+run_monitor
+assert "a closed PR ends the watch with exit 0" [ "$STATUS" -eq 0 ]
+assert "a closed PR is reported and ends the watch" reported "## PR is CLOSED"
+
 # ── Summary ───────────────────────────────────────────────────────────────────
 
 echo ""
