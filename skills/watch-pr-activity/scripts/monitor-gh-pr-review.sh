@@ -115,8 +115,10 @@ trap 'rm -f "$CURRENT_REGULAR_TMP" "$CURRENT_REVIEW_TMP" "$CURRENT_PR_REVIEWS_TM
 now() { date '+%H:%M:%S'; }
 
 fetch_pr_meta() {
-  gh pr view "$PR_NUMBER" --repo "$REPO" --json state,headRefOid,reviewRequests \
-    2>/dev/null || echo '{}'
+  local meta
+  meta=$(gh pr view "$PR_NUMBER" --repo "$REPO" --json state,headRefOid,reviewRequests 2>/dev/null) || return 1
+  echo "$meta" | jq -e '.state' >/dev/null 2>&1 || return 1
+  echo "$meta"
 }
 
 meta_state()     { echo "$1" | jq -r '.state // empty'; }
@@ -127,20 +129,23 @@ meta_requested() { echo "$1" | jq -r '.reviewRequests[]? | .login // .name' | so
 
 fetch_regular_ids() {
   gh api "/repos/${REPO}/issues/${PR_NUMBER}/comments" --paginate \
-    --jq '.[].id' 2>/dev/null || true
+    --jq '.[].id' 2>/dev/null
 }
 
 fetch_review_ids() {
   gh api "/repos/${REPO}/pulls/${PR_NUMBER}/comments" --paginate \
-    --jq '.[].id' 2>/dev/null || true
+    --jq '.[].id' 2>/dev/null
 }
 
 # Raw JSON (one array per page), filtered locally so every view below reads
-# the same snapshot. Empty when the call fails: gh prints an HTTP error body
-# (an object, not an array) on stdout.
+# the same snapshot. Fails when the call fails: gh prints an HTTP error body
+# (an object, not an array) on stdout, so no array survives the filter.
 fetch_pr_reviews() {
-  gh api "/repos/${REPO}/pulls/${PR_NUMBER}/reviews" --paginate 2>/dev/null \
-    | jq -c 'select(type == "array")' 2>/dev/null || true
+  local reviews
+  reviews=$(gh api "/repos/${REPO}/pulls/${PR_NUMBER}/reviews" --paginate 2>/dev/null \
+    | jq -c 'select(type == "array")' 2>/dev/null) || return 1
+  [[ -n "$reviews" ]] || return 1
+  echo "$reviews"
 }
 
 # No empty-body filter here (unlike monitor-gh-pr.sh): a bodyless APPROVED or
@@ -283,7 +288,18 @@ while true; do
   ACTIONABLE=false
   SUMMARY=()
 
-  META=$(fetch_pr_meta)
+  FAILED_CALLS=()
+  META=$(fetch_pr_meta) || FAILED_CALLS+=("pr-view")
+  fetch_regular_ids > "$CURRENT_REGULAR_TMP" || FAILED_CALLS+=("comments")
+  fetch_review_ids > "$CURRENT_REVIEW_TMP" || FAILED_CALLS+=("review-comments")
+  REVIEWS=$(fetch_pr_reviews) || FAILED_CALLS+=("reviews")
+
+  if [[ ${#FAILED_CALLS[@]} -gt 0 ]]; then
+    echo "[$(now)] GitHub call(s) failed: ${FAILED_CALLS[*]} — sleeping ${INTERVAL}s." >&2
+    sleep "$INTERVAL"
+    continue
+  fi
+
   STATE=$(meta_state "$META")
 
   # Merge/close ends the watch — nothing after it needs reviewer attention.
@@ -320,7 +336,6 @@ while true; do
   fi
 
   # Regular PR comments
-  fetch_regular_ids > "$CURRENT_REGULAR_TMP"
   NEW_REGULAR=$(new_ids "$REGULAR_IDS_FILE" "$CURRENT_REGULAR_TMP")
 
   if [[ -n "$NEW_REGULAR" ]]; then
@@ -332,7 +347,6 @@ while true; do
   fi
 
   # Inline review comments
-  fetch_review_ids > "$CURRENT_REVIEW_TMP"
   NEW_REVIEW=$(new_ids "$REVIEW_IDS_FILE" "$CURRENT_REVIEW_TMP")
 
   if [[ -n "$NEW_REVIEW" ]]; then
@@ -344,7 +358,6 @@ while true; do
   fi
 
   # PR reviews (approve / request-changes / comment verdicts)
-  REVIEWS=$(fetch_pr_reviews)
   review_ids "$REVIEWS" > "$CURRENT_PR_REVIEWS_TMP"
   NEW_PR_REVIEWS=$(new_ids "$PR_REVIEWS_IDS_FILE" "$CURRENT_PR_REVIEWS_TMP")
 
@@ -356,22 +369,19 @@ while true; do
     ACTIONABLE=true
   fi
 
-  # Dismissals of the watched reviewer's own reviews. Skipped when the fetch
-  # failed, so a blip cannot wipe the states a later dismissal is compared to.
-  if [[ -n "$REVIEWS" ]]; then
-    reviewer_states "$REVIEWS" > "$CURRENT_STATES_TMP"
-    DISMISSED=$(newly_dismissed "$REVIEWER_STATES_FILE" "$CURRENT_STATES_TMP")
+  # Dismissals of the watched reviewer's own reviews.
+  reviewer_states "$REVIEWS" > "$CURRENT_STATES_TMP"
+  DISMISSED=$(newly_dismissed "$REVIEWER_STATES_FILE" "$CURRENT_STATES_TMP")
 
-    if [[ -n "$DISMISSED" ]]; then
-      while read -r review_id previous; do
-        SUMMARY+=("## Review dismissed — ${REVIEWER}'s ${previous} review ${review_id} was dismissed")
-      done <<< "$DISMISSED"
-      SUMMARY+=("")
-      echo "$DISMISSED" >> "$DISMISSED_FROM_FILE"
-      ACTIONABLE=true
-    fi
-    cp "$CURRENT_STATES_TMP" "$REVIEWER_STATES_FILE"
+  if [[ -n "$DISMISSED" ]]; then
+    while read -r review_id previous; do
+      SUMMARY+=("## Review dismissed — ${REVIEWER}'s ${previous} review ${review_id} was dismissed")
+    done <<< "$DISMISSED"
+    SUMMARY+=("")
+    echo "$DISMISSED" >> "$DISMISSED_FROM_FILE"
+    ACTIONABLE=true
   fi
+  cp "$CURRENT_STATES_TMP" "$REVIEWER_STATES_FILE"
 
   if $ACTIONABLE; then
     printf '\n=== Actionable: %s#%s at %s ===\n' "$REPO" "$PR_NUMBER" "$(now)"

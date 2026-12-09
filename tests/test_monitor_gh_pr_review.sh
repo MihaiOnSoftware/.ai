@@ -36,6 +36,11 @@ mkdir -p "$BIN" "$FIX"
 
 cat > "$BIN/gh" <<'EOF'
 #!/usr/bin/env bash
+if [ -s "$FIX/fail" ]; then
+  case "$*" in
+    *"$(cat "$FIX/fail")"*) echo '{"message":"Server Error"}'; exit 1 ;;
+  esac
+fi
 case "$*" in
   "api graphql"*)           cat "$FIX/threads" ;;
   *"/issues/"*"/comments"*) cat "$FIX/regular" ;;
@@ -84,7 +89,7 @@ reset_state() {
     : > "$FIX/regular"
     : > "$FIX/review"
     : > "$FIX/compare"
-    rm -f "$FIX/compare_fails"
+    rm -f "$FIX/compare_fails" "$FIX/fail"
     pr_reviews
     threads
     pr_meta OPEN sha-1
@@ -171,6 +176,13 @@ pr_meta OPEN sha-1 other-person
 run_monitor
 assert "reviewer removal is reported without the re-review flag" reported "now \[other-person\]"
 assert_not "reviewer removal does not flag re-review" reported "Re-review requested from mihai"
+
+reset_state
+pr_meta OPEN sha-1 other-person
+run_monitor
+echo "pr view" > "$FIX/fail"
+run_monitor
+assert_not "a failed pr view does not report a changed review-request set" reported "Review requests changed"
 
 # ── Comma-containing team names must not fool membership checks ─────────────
 
