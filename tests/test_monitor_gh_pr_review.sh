@@ -343,6 +343,11 @@ assert "an unresolvable gh user exits 1" [ "$STATUS" -eq 1 ]
 assert "an unresolvable gh user tells the user to check gh auth" grep -q "cannot resolve the gh user: run gh auth status" "$ERR"
 assert_not "an unresolvable gh user does not start watching" grep -q "Watching" "$OUT" "$ERR"
 
+reset_state
+run_monitor --rereview auto-approve
+assert "an auto-approve launch announces it on stdout, naming the PR and the approver" \
+    grep -q "Auto-approve is on for owner/repo#42.*approves as mihai" "$OUT"
+
 # ── Summary ───────────────────────────────────────────────────────────────────
 
 echo ""
