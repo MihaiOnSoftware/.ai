@@ -151,19 +151,6 @@ count_lines() {
   echo "$s" | wc -l | tr -d ' '
 }
 
-# ── Baseline (first run) ───────────────────────────────────────────────────────
-if [[ ! -f "$INITIALIZED_FILE" ]]; then
-  echo "[$(now)] Initializing baseline for ${REPO}#${PR_NUMBER}..." >&2
-  fetch_regular_ids    > "$REGULAR_IDS_FILE"
-  fetch_review_ids     > "$REVIEW_IDS_FILE"
-  fetch_pr_review_ids  > "$PR_REVIEWS_IDS_FILE"
-  touch "$INITIALIZED_FILE"
-  R=$(wc -l < "$REGULAR_IDS_FILE"    | tr -d ' ')
-  V=$(wc -l < "$REVIEW_IDS_FILE"     | tr -d ' ')
-  P=$(wc -l < "$PR_REVIEWS_IDS_FILE" | tr -d ' ')
-  echo "[$(now)] Baseline: ${R} regular comment(s), ${V} inline review comment(s), ${P} PR review(s)." >&2
-fi
-
 echo "[$(now)] Watching ${REPO}#${PR_NUMBER} every ${INTERVAL}s. Ctrl+C to stop." >&2
 
 print_summary_and_exit() {
@@ -200,6 +187,17 @@ while true; do
     continue
   fi
   CONSECUTIVE_FAILED_POLLS=0
+
+  if [[ ! -f "$INITIALIZED_FILE" ]]; then
+    cp "$CURRENT_REGULAR_TMP"    "$REGULAR_IDS_FILE"
+    cp "$CURRENT_REVIEW_TMP"     "$REVIEW_IDS_FILE"
+    cp "$CURRENT_PR_REVIEWS_TMP" "$PR_REVIEWS_IDS_FILE"
+    touch "$INITIALIZED_FILE"
+    R=$(wc -l < "$REGULAR_IDS_FILE"    | tr -d ' ')
+    V=$(wc -l < "$REVIEW_IDS_FILE"     | tr -d ' ')
+    P=$(wc -l < "$PR_REVIEWS_IDS_FILE" | tr -d ' ')
+    echo "[$(now)] Baseline: ${R} regular comment(s), ${V} inline review comment(s), ${P} PR review(s)." >&2
+  fi
 
   reset_ci_reports_on_new_head "$HEAD_SHA"
 

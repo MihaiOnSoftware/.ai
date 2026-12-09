@@ -157,6 +157,17 @@ run_monitor
 assert "five failed polls never in a row leave the watcher idle" [ "$STATUS" -eq 1 ]
 assert_not "five failed polls never in a row do not report a watch error" reported "## Watch error"
 
+reset_state
+echo 101 > "$FIX/regular"
+echo "pr view" > "$FIX/fail"
+run_monitor
+assert "a failed first poll is idle" [ "$STATUS" -eq 1 ]
+
+echo 102 >> "$FIX/regular"
+rm "$FIX/fail"
+run_monitor
+assert "a failed first poll records no baseline, so a comment that arrives before recovery is not new" [ "$STATUS" -eq 1 ]
+
 # ── CI: pass ──────────────────────────────────────────────────────────────────
 
 reset_state
