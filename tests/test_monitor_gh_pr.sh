@@ -27,6 +27,7 @@ assert_not() {
 # under `set -e` an idle poll ends the run once the count is used up:
 #   exit 0 → the script reported something actionable
 #   exit 1 → the script found nothing new
+# A PR with no checks is served when $FIX/no_checks exists.
 # A call matching $FIX/fail fails; if $FIX/fail_calls lists "fail"/"ok" lines,
 # each matching call consumes the first line and fails only on "fail".
 
@@ -56,7 +57,11 @@ case "$*" in
   *"/issues/"*"/comments"*) cat "$FIX/regular" ;;
   *"/pulls/"*"/comments"*)  cat "$FIX/review" ;;
   *"/pulls/"*"/reviews"*)   cat "$FIX/pr_reviews" ;;
-  "pr checks"*)             cat "$FIX/checks" ;;
+  "pr checks"*)
+    if [ -e "$FIX/no_checks" ]; then
+      echo "no checks reported on the 'x' branch" >&2; exit 1
+    fi
+    cat "$FIX/checks" ;;
   "pr view"*)               cat "$FIX/head_sha" ;;
   *) echo "unexpected gh call: $*" >&2; exit 2 ;;
 esac
@@ -75,7 +80,7 @@ reset_state() {
     : > "$FIX/regular"
     : > "$FIX/review"
     : > "$FIX/pr_reviews"
-    rm -f "$FIX/fail" "$FIX/fail_calls" "$FIX/sleeps"
+    rm -f "$FIX/fail" "$FIX/fail_calls" "$FIX/sleeps" "$FIX/no_checks"
     echo '[]' > "$FIX/checks"
     echo 'sha-1' > "$FIX/head_sha"
 }
@@ -167,6 +172,13 @@ echo 102 >> "$FIX/regular"
 rm "$FIX/fail"
 run_monitor
 assert "a failed first poll records no baseline, so a comment that arrives before recovery is not new" [ "$STATUS" -eq 1 ]
+
+reset_state
+touch "$FIX/no_checks"
+echo 4 > "$FIX/sleeps"
+run_monitor
+assert "five polls on a PR with no checks leave the watcher idle" [ "$STATUS" -eq 1 ]
+assert_not "five polls on a PR with no checks do not report a watch error" reported "## Watch error"
 
 # ── CI: pass ──────────────────────────────────────────────────────────────────
 
