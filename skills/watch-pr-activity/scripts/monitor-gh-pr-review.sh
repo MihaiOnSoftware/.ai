@@ -227,7 +227,7 @@ rereview_block() {
 
   echo "## Re-review (mode: ${REREVIEW})"
   if [[ -z "$last" ]]; then
-    echo "  No review by ${REVIEWER} yet: review the whole PR."
+    echo "  No review by ${REVIEWER} yet: nothing to re-review."
   else
     state=$(echo "$last" | jq -r '.state')
     commit=$(echo "$last" | jq -r '.commit_id // empty')

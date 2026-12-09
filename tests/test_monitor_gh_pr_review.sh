@@ -271,7 +271,7 @@ reset_state
 run_monitor --rereview confirm
 pr_meta OPEN sha-2
 run_monitor --rereview confirm
-assert "no earlier review means the whole PR needs review" reported "No review by mihai yet: review the whole PR"
+assert "no earlier review means nothing to re-review" reported "No review by mihai yet: nothing to re-review"
 
 reset_state
 pr_reviews "9 mihai CHANGES_REQUESTED sha-1"
