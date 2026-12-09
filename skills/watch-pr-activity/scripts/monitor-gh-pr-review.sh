@@ -261,24 +261,6 @@ rereview_block() {
   fi
 }
 
-# ── Baseline (first run) ───────────────────────────────────────────────────────
-if [[ ! -f "$INITIALIZED_FILE" ]]; then
-  echo "[$(now)] Initializing baseline for ${REPO}#${PR_NUMBER}..." >&2
-  META=$(fetch_pr_meta)
-  meta_head "$META"      > "$HEAD_SHA_FILE"
-  meta_requested "$META" > "$REQUESTED_FILE"
-  fetch_regular_ids      > "$REGULAR_IDS_FILE"
-  fetch_review_ids       > "$REVIEW_IDS_FILE"
-  REVIEWS=$(fetch_pr_reviews)
-  review_ids "$REVIEWS"      > "$PR_REVIEWS_IDS_FILE"
-  reviewer_states "$REVIEWS" > "$REVIEWER_STATES_FILE"
-  touch "$INITIALIZED_FILE"
-  R=$(wc -l < "$REGULAR_IDS_FILE"    | tr -d ' ')
-  V=$(wc -l < "$REVIEW_IDS_FILE"     | tr -d ' ')
-  P=$(wc -l < "$PR_REVIEWS_IDS_FILE" | tr -d ' ')
-  echo "[$(now)] Baseline: head $(cut -c1-11 "$HEAD_SHA_FILE"), requested [$(list_display "$(cat "$REQUESTED_FILE")")], ${R} regular comment(s), ${V} inline review comment(s), ${P} PR review(s)." >&2
-fi
-
 echo "[$(now)] Watching ${REPO}#${PR_NUMBER} every ${INTERVAL}s (reviewer: ${REVIEWER:-none}, re-review: ${REREVIEW:-off}). Ctrl+C to stop." >&2
 
 print_summary_and_exit() {
@@ -322,6 +304,20 @@ while true; do
     printf '\n=== Actionable: %s#%s at %s ===\n' "$REPO" "$PR_NUMBER" "$(now)"
     printf '## PR is %s\n' "$STATE"
     exit 0
+  fi
+
+  if [[ ! -f "$INITIALIZED_FILE" ]]; then
+    meta_head "$META"      > "$HEAD_SHA_FILE"
+    meta_requested "$META" > "$REQUESTED_FILE"
+    cp "$CURRENT_REGULAR_TMP" "$REGULAR_IDS_FILE"
+    cp "$CURRENT_REVIEW_TMP"  "$REVIEW_IDS_FILE"
+    review_ids "$REVIEWS"      > "$PR_REVIEWS_IDS_FILE"
+    reviewer_states "$REVIEWS" > "$REVIEWER_STATES_FILE"
+    touch "$INITIALIZED_FILE"
+    R=$(wc -l < "$REGULAR_IDS_FILE"    | tr -d ' ')
+    V=$(wc -l < "$REVIEW_IDS_FILE"     | tr -d ' ')
+    P=$(wc -l < "$PR_REVIEWS_IDS_FILE" | tr -d ' ')
+    echo "[$(now)] Baseline: head $(cut -c1-11 "$HEAD_SHA_FILE"), requested [$(list_display "$(cat "$REQUESTED_FILE")")], ${R} regular comment(s), ${V} inline review comment(s), ${P} PR review(s)." >&2
   fi
 
   # New commits
