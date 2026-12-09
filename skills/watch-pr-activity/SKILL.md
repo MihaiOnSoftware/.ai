@@ -14,7 +14,6 @@ A script polls the PR and exits 0 with a summary on stdout at the first actionab
 | Flag | When to set it |
 |---|---|
 | `--interval N` | Author default 60s: 30 for fast pipelines, 120 for long ones. Reviewer default 300s for human turnaround: 1800 for a low-urgency watch. |
-| `--reviewer LOGIN` | Reviewer mode, when the review is not the gh user's own (default: the gh user). |
 | `--rereview MODE` | Reviewer mode, `confirm` or `auto-approve`, only when the reviewer asks for the re-review watch on this PR. |
 
 ## Step 1 — Resolve the PR and Your Role
@@ -36,7 +35,7 @@ Done when you have the repo, the PR number and the role. If `gh pr view` finds n
 | Role | Command | Reports |
 |---|---|---|
 | Author | `./scripts/monitor-gh-pr.sh <REPO> <PR_NUMBER> [--interval N]` | CI failures, CI success, new comments and reviews |
-| Reviewer | `./scripts/monitor-gh-pr-review.sh <REPO> <PR_NUMBER> [--interval N] [--reviewer LOGIN] [--rereview MODE]` | merge/close, new commits with subjects, re-review requests, dismissals of the reviewer's reviews, new comments and reviews |
+| Reviewer | `./scripts/monitor-gh-pr-review.sh <REPO> <PR_NUMBER> [--interval N] [--rereview MODE]` | merge/close, new commits with subjects, re-review requests, dismissals of the reviewer's reviews, new comments and reviews |
 
 Run it in the background (a monitoring tool if your harness has one). Done when the first poll has logged `Watching ...` and no error.
 

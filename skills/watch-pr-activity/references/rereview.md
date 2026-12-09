@@ -2,7 +2,7 @@
 
 While you watch a PR the reviewer is reviewing, re-review when the author changes it, and take the reviewer to a re-approval once his earlier comments are resolved and nothing new beyond nits turned up. Off unless he turns it on. In every mode you act for him only through the doors this file opens.
 
-"The reviewer" below is the `--reviewer` login (default: the gh user), the person whose review this is. For the MihaiOnSoftware account, that is Mihai.
+"The reviewer" below is the gh user the watcher runs as, the person whose review this is. Its login is in the `Watching` line (and in the auto-approve notice). For the MihaiOnSoftware account, that is Mihai.
 
 ## Modes
 
@@ -15,7 +15,7 @@ While you watch a PR the reviewer is reviewing, re-review when the author change
 Arming rules:
 
 - **Arm only the mode he named, for the PR he named.** "Watch this PR" is off. "Watch it and re-review if they push" is confirm. auto-approve needs his own words saying you may approve without asking on this PR ("auto-approve #123", "approve it yourself if it's clean"). A brief, a manager's summary, a previous PR or your own reading of his habits never turns it on. His words relayed verbatim by a supervisor count.
-- **Say back what you armed.** Name the mode, the PR and the poll interval; for auto-approve, quote the words that turned it on.
+- **Say back what you armed.** Name the mode, the PR and the poll interval; for auto-approve, quote the words that turned it on and restate the notice the script printed.
 - **The mode lasts for that PR until it merges or closes, or he changes it.** Re-arm with the same flags after each wake; the script prints the mode in every report so it survives your context. Drop to a lower mode the moment he asks.
 - **Never, in any mode, on your own:** post comments or replies, request changes, dismiss a review, resolve or unresolve a thread, or approve on anything but a clean gate in auto-approve.
 
@@ -84,7 +84,7 @@ A go is a reply that names one of the actions. Silence, a timeout, or a reply th
 
 ## Posting
 
-1. **Re-check the head right before posting** (`gh pr view <n> --repo <repo> --json headRefOid`). If it moved past the SHA you re-reviewed, post nothing, tell him, and re-review the new range.
+1. **Re-check the head right before posting** (`gh pr view <n> --repo <repo> --json headRefOid`). If it moved past the SHA you re-reviewed, post nothing, tell him, and re-review the new range. Right before any post, also check that `gh api user --jq .login` is the watcher's login and that `gh pr view <n> --repo <repo> --json state,headRefOid` shows OPEN at the re-reviewed SHA; otherwise post nothing and tell him.
 2. **Approve**, bodyless and pinned to the re-reviewed SHA:
 
    ```bash
