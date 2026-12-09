@@ -156,6 +156,13 @@ pr_reviews "9 COMMENTED first note" "10 APPROVED"
 run_monitor
 assert "new bodyless approval is reported" reported "1 new PR review(s)"
 
+reset_state
+pr_reviews "9 COMMENTED first note"
+run_monitor
+pr_reviews "9 COMMENTED first note" "10 CHANGES_REQUESTED"
+run_monitor
+assert "new bodyless changes-requested is reported" reported "1 new PR review(s)"
+
 # ── Failed gh call ────────────────────────────────────────────────────────────
 
 reset_state
