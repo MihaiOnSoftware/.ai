@@ -27,6 +27,7 @@ assert_not() {
 # under `set -e` an idle poll ends the run once the count is used up:
 #   exit 0 → the script reported something actionable
 #   exit 1 → the script found nothing new
+# The reviews endpoint serves $FIX/pr_reviews through the --jq filter it is given.
 # A PR with no checks is served when $FIX/no_checks exists.
 # A call matching $FIX/fail fails; if $FIX/fail_calls lists "fail"/"ok" lines,
 # each matching call consumes the first line and fails only on "fail".
@@ -56,7 +57,13 @@ fi
 case "$*" in
   *"/issues/"*"/comments"*) cat "$FIX/regular" ;;
   *"/pulls/"*"/comments"*)  cat "$FIX/review" ;;
-  *"/pulls/"*"/reviews"*)   cat "$FIX/pr_reviews" ;;
+  *"/pulls/"*"/reviews"*)
+    filter=.
+    while [ $# -gt 0 ]; do
+      [ "$1" = --jq ] && filter=$2
+      shift
+    done
+    jq "$filter" "$FIX/pr_reviews" ;;
   "pr checks"*)
     if [ -e "$FIX/no_checks" ]; then
       echo "no checks reported on the 'x' branch" >&2; exit 1
@@ -73,6 +80,15 @@ sleeps=$(cat "$FIX/sleeps" 2>/dev/null || echo 0)
 echo $((sleeps - 1)) > "$FIX/sleeps"
 EOF
 chmod +x "$BIN/gh" "$BIN/sleep"
+
+pr_reviews() {
+    local spec id state body
+    for spec in "$@"; do
+        read -r id state body <<< "$spec"
+        jq -n --argjson id "$id" --arg state "$state" --arg body "$body" \
+            '{id: $id, state: $state, body: $body}'
+    done | jq -s . > "$FIX/pr_reviews"
+}
 
 pr_meta() { printf '{"state":"%s","headRefOid":"%s"}\n' "$1" "$2" > "$FIX/pr_meta"; }
 
@@ -125,13 +141,20 @@ assert "only the new comment is counted" reported "1 new PR comment(s)"
 
 reset_state
 echo 7 > "$FIX/review"
-echo 9 > "$FIX/pr_reviews"
+pr_reviews "9 COMMENTED first note"
 run_monitor
 echo 8 >> "$FIX/review"
-echo 10 >> "$FIX/pr_reviews"
+pr_reviews "9 COMMENTED first note" "10 COMMENTED second note"
 run_monitor
 assert "new inline review comment is reported" reported "1 new inline review comment(s)"
 assert "new PR review is reported" reported "1 new PR review(s)"
+
+reset_state
+pr_reviews "9 COMMENTED first note"
+run_monitor
+pr_reviews "9 COMMENTED first note" "10 APPROVED"
+run_monitor
+assert "new bodyless approval is reported" reported "1 new PR review(s)"
 
 # ── Failed gh call ────────────────────────────────────────────────────────────
 

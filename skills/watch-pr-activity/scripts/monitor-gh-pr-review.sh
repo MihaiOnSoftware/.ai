@@ -140,8 +140,8 @@ fetch_pr_reviews() {
   echo "$reviews"
 }
 
-# No empty-body filter here (unlike monitor-gh-pr.sh): a bodyless APPROVED or
-# CHANGES_REQUESTED verdict is exactly what a reviewer is waiting on.
+# No body filter here: a bodyless COMMENTED review still counts, unlike in
+# monitor-gh-pr.sh, which only skips those.
 review_ids() { echo "$1" | jq -r '.[].id'; }
 
 # "<id> <state>" per review by the watched reviewer. A dismissal keeps the id

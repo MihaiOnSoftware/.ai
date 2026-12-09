@@ -94,7 +94,7 @@ fetch_review_ids() {
 
 fetch_pr_review_ids() {
   gh api "/repos/${REPO}/pulls/${PR_NUMBER}/reviews" --paginate \
-    --jq '[.[] | select(.body != "")] | .[].id' 2>/dev/null
+    --jq '[.[] | select(.body != "" or .state != "COMMENTED")] | .[].id' 2>/dev/null
 }
 
 fetch_pr_meta() {
