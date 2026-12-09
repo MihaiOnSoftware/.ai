@@ -62,7 +62,7 @@ case "$*" in
       echo "no checks reported on the 'x' branch" >&2; exit 1
     fi
     cat "$FIX/checks" ;;
-  "pr view"*)               cat "$FIX/head_sha" ;;
+  "pr view"*)               cat "$FIX/pr_meta" ;;
   *) echo "unexpected gh call: $*" >&2; exit 2 ;;
 esac
 EOF
@@ -74,6 +74,8 @@ echo $((sleeps - 1)) > "$FIX/sleeps"
 EOF
 chmod +x "$BIN/gh" "$BIN/sleep"
 
+pr_meta() { printf '{"state":"%s","headRefOid":"%s"}\n' "$1" "$2" > "$FIX/pr_meta"; }
+
 reset_state() {
     rm -rf "$TEST_DIR/state"
     mkdir -p "$TEST_DIR/state"
@@ -82,7 +84,7 @@ reset_state() {
     : > "$FIX/pr_reviews"
     rm -f "$FIX/fail" "$FIX/fail_calls" "$FIX/sleeps" "$FIX/no_checks"
     echo '[]' > "$FIX/checks"
-    echo 'sha-1' > "$FIX/head_sha"
+    pr_meta OPEN sha-1
 }
 
 OUT="$TEST_DIR/out"
@@ -190,7 +192,7 @@ assert "CI pass is reported" reported "CI Passed — 1 of 1 checks"
 run_monitor
 assert "CI pass is not re-reported on the same head" [ "$STATUS" -eq 1 ]
 
-echo 'sha-2' > "$FIX/head_sha"
+pr_meta OPEN sha-2
 run_monitor
 assert "CI pass is reported again after a new push" reported "CI Passed — 1 of 1 checks"
 
@@ -204,7 +206,7 @@ assert "CI fail is reported" reported "CI Failing — 1 of 1 checks failed"
 run_monitor
 assert "same CI fail is not re-reported on the same head" [ "$STATUS" -eq 1 ]
 
-echo 'sha-2' > "$FIX/head_sha"
+pr_meta OPEN sha-2
 run_monitor
 assert "same CI fail is reported again after a new push" reported "CI Failing — 1 of 1 checks failed"
 
@@ -232,6 +234,15 @@ assert "fail then pass on the same head reports the pass" reported "CI Passed �
 echo '[{"name":"lint","state":"COMPLETED","bucket":"fail"}]' > "$FIX/checks"
 run_monitor
 assert "pass then fail on the same head reports the fail" reported "CI Failing — 1 of 1 checks failed"
+
+# ── PR state ──────────────────────────────────────────────────────────────────
+
+reset_state
+run_monitor
+pr_meta MERGED sha-1
+run_monitor
+assert "a merged PR ends the watch with exit 0" [ "$STATUS" -eq 0 ]
+assert "a merged PR is reported and ends the watch" reported "## PR is MERGED"
 
 # ── Summary ───────────────────────────────────────────────────────────────────
 

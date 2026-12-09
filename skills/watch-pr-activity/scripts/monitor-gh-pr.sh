@@ -97,11 +97,11 @@ fetch_pr_review_ids() {
     --jq '[.[] | select(.body != "")] | .[].id' 2>/dev/null
 }
 
-fetch_head_sha() {
-  local sha
-  sha=$(gh pr view "$PR_NUMBER" --repo "$REPO" --json headRefOid --jq '.headRefOid' 2>/dev/null) || return 1
-  [[ -n "$sha" ]] || return 1
-  echo "$sha"
+fetch_pr_meta() {
+  local out
+  out=$(gh pr view "$PR_NUMBER" --repo "$REPO" --json state,headRefOid 2>/dev/null) || return 1
+  echo "$out" | jq -e 'type == "object" and (.state | type == "string")' >/dev/null 2>&1 || return 1
+  echo "$out"
 }
 
 fetch_ci_checks() {
@@ -170,7 +170,7 @@ while true; do
   SUMMARY=()
 
   FAILED_CALLS=()
-  HEAD_SHA=$(fetch_head_sha) || FAILED_CALLS+=("head")
+  PR_META=$(fetch_pr_meta) || FAILED_CALLS+=("pr-meta")
   CI_JSON=$(fetch_ci_checks) || FAILED_CALLS+=("checks")
   fetch_regular_ids   > "$CURRENT_REGULAR_TMP"    || FAILED_CALLS+=("comments")
   fetch_review_ids    > "$CURRENT_REVIEW_TMP"     || FAILED_CALLS+=("review-comments")
@@ -188,6 +188,12 @@ while true; do
   fi
   CONSECUTIVE_FAILED_POLLS=0
 
+  PR_STATE=$(echo "$PR_META" | jq -r '.state')
+  if [[ "$PR_STATE" != "OPEN" ]]; then
+    SUMMARY+=("## PR is ${PR_STATE}")
+    print_summary_and_exit
+  fi
+
   if [[ ! -f "$INITIALIZED_FILE" ]]; then
     cp "$CURRENT_REGULAR_TMP"    "$REGULAR_IDS_FILE"
     cp "$CURRENT_REVIEW_TMP"     "$REVIEW_IDS_FILE"
@@ -199,6 +205,7 @@ while true; do
     echo "[$(now)] Baseline: ${R} regular comment(s), ${V} inline review comment(s), ${P} PR review(s)." >&2
   fi
 
+  HEAD_SHA=$(echo "$PR_META" | jq -r '.headRefOid')
   reset_ci_reports_on_new_head "$HEAD_SHA"
 
   # CI checks
