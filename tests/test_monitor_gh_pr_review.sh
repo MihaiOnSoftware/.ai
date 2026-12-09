@@ -348,6 +348,10 @@ run_monitor --rereview auto-approve
 assert "an auto-approve launch announces it on stdout, naming the PR and the approver" \
     grep -q "Auto-approve is on for owner/repo#42.*approves as mihai" "$OUT"
 
+reset_state
+run_monitor --rereview confirm
+assert_not "a confirm launch does not announce auto-approve" grep -q "Auto-approve is on" "$OUT" "$ERR"
+
 # ── Summary ───────────────────────────────────────────────────────────────────
 
 echo ""
