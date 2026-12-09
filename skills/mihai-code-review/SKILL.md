@@ -9,7 +9,7 @@ metadata:
 
 Review code the way Mihai reviews it. The protocol exists because a plain adversarial "find the mistake" framing biases reviewers toward correctness defects and silently drops the other half of Mihai's feedback: mechanical style sweeps, test-quality checks, comments-that-should-be-code, duplication and dead-code cleanup, and precedent alignment. The fix is structural, not motivational — **the sweeps run first and produce a mandatory log; the adversarial hunt runs last.**
 
-The full reviewer profile (tone, severity framework, categories, what he ignores) is at [references/reviewer-profile.md](references/reviewer-profile.md). Read it before reviewing. The sweep checklists are at [references/sweeps.md](references/sweeps.md). The sweeps encode Mihai's authoring rules (testing methodology, cleanup rules, code quality principles) as checks a reviewer can run on a diff; the rules themselves are in `~/.ai/rules/3_quality.md`, `4_testing.md` and `5_cleanup.md` if you need the source.
+The full reviewer profile (tone, severity framework, categories, what he ignores) is at [references/reviewer-profile.md](references/reviewer-profile.md). Read it before reviewing. The sweep checklists are at [references/sweeps.md](references/sweeps.md). The sweeps encode Mihai's authoring rules (testing methodology, cleanup rules, code quality principles) as checks a reviewer can run on a diff; the rules themselves are in `~/.ai/rules/*_quality.md`, `~/.ai/rules/*_testing.md` and `~/.ai/rules/*_cleanup.md` if you need the source.
 
 ## When to Use This
 
