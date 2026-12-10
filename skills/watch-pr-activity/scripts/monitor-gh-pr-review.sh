@@ -270,7 +270,12 @@ rereview_block() {
     if [[ "$commit" == "$head" ]]; then
       echo "  Re-review range: none (head ${head:0:11} is the reviewed commit)"
     else
-      echo "  Re-review range: ${commit}...${head}"
+      compare_ancestry "$commit" "$head"
+      if [[ "$COMPARE_ANCESTRY" == no ]]; then
+        echo "  Re-review range: unknown (history rewritten): review the whole PR"
+      else
+        echo "  Re-review range: ${commit}...${head}"
+      fi
     fi
   fi
 
