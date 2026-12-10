@@ -299,6 +299,19 @@ run_monitor
 assert "unchanged reviewer threads across a re-arm stay idle" [ "$STATUS" -eq 1 ]
 assert_not "unchanged reviewer threads are not reported as changed" reported "Review threads changed"
 
+reset_state
+threads "false false src/a.ts 10 1 mihai minor: untested"
+echo '{"errors":[{"message":"boom"}],"data":null}' > "$FIX/threads"
+run_monitor
+assert "a failed first threads poll is idle" [ "$STATUS" -eq 1 ]
+threads "false false src/a.ts 10 1 mihai minor: untested"
+run_monitor
+assert "a failed first threads poll records no baseline, so the recovered poll is the baseline" [ "$STATUS" -eq 1 ]
+assert_not "the recovered baseline poll does not report the existing thread as changed" reported "Review threads changed"
+threads "true false src/a.ts 10 1 mihai minor: untested"
+run_monitor
+assert "a thread resolved after the recovered baseline wakes the watcher" reported "Review threads changed"
+
 # ── Re-review mode ────────────────────────────────────────────────────────────
 
 reset_state
