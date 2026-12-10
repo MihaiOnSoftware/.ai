@@ -280,6 +280,17 @@ run_monitor
 assert "a settled set with no pass and no failure reports its cancelled and skipped counts" reported "CI: 0 passed, 0 failing, 1 cancelled (e2e), 1 skipped, 0 pending of 2 checks"
 assert_not "a settled set with no pass and no failure is not reported as CI Passed" reported "CI Passed"
 
+# ── CI: pending churn ───────────────────────────────────────────────────────
+
+reset_state
+echo '[{"name":"a","state":"COMPLETED","bucket":"pass"},{"name":"b","state":"IN_PROGRESS","bucket":"pending"},{"name":"c","state":"IN_PROGRESS","bucket":"pending"}]' > "$FIX/checks"
+run_monitor
+assert "a fresh run with 2 pending and 1 passed is idle" [ "$STATUS" -eq 1 ]
+
+echo '[{"name":"a","state":"COMPLETED","bucket":"pass"},{"name":"b","state":"COMPLETED","bucket":"pass"},{"name":"c","state":"IN_PROGRESS","bucket":"pending"}]' > "$FIX/checks"
+run_monitor
+assert "the next run with 1 pending and 2 passed is idle" [ "$STATUS" -eq 1 ]
+
 # ── PR state ──────────────────────────────────────────────────────────────────
 
 reset_state
