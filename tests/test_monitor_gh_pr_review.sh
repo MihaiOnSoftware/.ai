@@ -53,6 +53,7 @@ if [ -s "$FIX/fail" ]; then
   esac
 fi
 case "$*" in
+  "api graphql"*"after=cursor-1"*) cat "$FIX/threads_p2" ;;
   "api graphql"*)           cat "$FIX/threads" ;;
   *"/issues/"*"/comments"*) cat "$FIX/regular" ;;
   *"/pulls/"*"/comments"*)  cat "$FIX/review" ;;
@@ -90,14 +91,19 @@ pr_reviews() {
         | {id: (.[0] | tonumber), user: {login: .[1]}, state: .[2], commit_id: .[3]}]' > "$FIX/pr_reviews"
 }
 
-# Each argument is one review thread: "<resolved> <outdated> <path> <line> <comments> <starter> <body>".
-threads() {
-    printf '%s\n' "$@" | jq -Rn '[inputs | select(length > 0) | split(" ")
+# threads_page <file> <next-cursor or ""> then one argument per review thread:
+# "<resolved> <outdated> <path> <line> <comments> <starter> <body>".
+threads_page() {
+    local file="$1" next="$2"
+    shift 2
+    printf '%s\n' "$@" | jq -Rn --arg next "$next" '[inputs | select(length > 0) | split(" ")
         | {isResolved: (.[0] == "true"), isOutdated: (.[1] == "true"), path: .[2],
            line: (if .[1] == "true" then null else (.[3] | tonumber) end), originalLine: (.[3] | tonumber),
            comments: {totalCount: (.[4] | tonumber), nodes: [{author: {login: .[5]}, body: (.[6:] | join(" "))}]}}]
-        | {data: {repository: {pullRequest: {reviewThreads: {nodes: .}}}}}' > "$FIX/threads"
+        | {data: {repository: {pullRequest: {reviewThreads: {nodes: ., pageInfo: {hasNextPage: ($next != ""), endCursor: (if $next == "" then null else $next end)}}}}}}' > "$file"
 }
+
+threads() { threads_page "$FIX/threads" "" "$@"; }
 
 reset_state() {
     rm -rf "$TEST_DIR/state"
@@ -105,7 +111,7 @@ reset_state() {
     : > "$FIX/regular"
     : > "$FIX/review"
     : > "$FIX/compare"
-    rm -f "$FIX/compare_fails" "$FIX/fail" "$FIX/fail_calls" "$FIX/sleeps"
+    rm -f "$FIX/compare_fails" "$FIX/fail" "$FIX/fail_calls" "$FIX/sleeps" "$FIX/threads_p2"
     pr_reviews
     threads
     pr_meta OPEN sha-1
@@ -320,6 +326,16 @@ assert "a resolved outdated thread is listed at its original line" reported "res
 assert_not "threads started by someone else are not listed" reported "unrelated thread"
 assert "a long thread opener is cut short" reported "src/d.ts:40 .*(1 comment) $(printf 'x%.0s' {1..100})…$"
 assert "confirm mode says nothing gets posted without a go" reported "Post nothing without mihai's explicit go"
+
+reset_state
+pr_reviews "9 mihai CHANGES_REQUESTED sha-1"
+threads_page "$FIX/threads" cursor-1 "false false src/a.ts 10 1 mihai first page thread"
+threads_page "$FIX/threads_p2" "" "false false src/z.ts 99 1 mihai second page thread"
+run_monitor --rereview confirm
+pr_meta OPEN sha-2
+run_monitor --rereview confirm
+assert "a reviewer thread on the first page is listed" reported "src/a.ts:10 .*first page thread"
+assert "a reviewer thread on a later page is listed" reported "src/z.ts:99 .*second page thread"
 
 reset_state
 run_monitor --rereview confirm

@@ -194,31 +194,40 @@ list_display() {
 
 # ── Re-review block ────────────────────────────────────────────────────────────
 
-# shellcheck disable=SC2016  # $owner/$name/$number are GraphQL variables, not shell
+# shellcheck disable=SC2016  # $owner/$name/$number/$after are GraphQL variables, not shell
 fetch_reviewer_threads() {
-  local response
-  response=$(gh api graphql -f owner="${REPO%%/*}" -f name="${REPO##*/}" -F number="$PR_NUMBER" -f query='
-    query($owner: String!, $name: String!, $number: Int!) {
-      repository(owner: $owner, name: $name) {
-        pullRequest(number: $number) {
-          reviewThreads(first: 100) {
-            nodes {
-              isResolved isOutdated path line originalLine
-              comments(first: 1) { totalCount nodes { author { login } body } }
+  local after="" response lines="" page_lines
+  while :; do
+    local cursor_args=()
+    [[ -n "$after" ]] && cursor_args=(-f after="$after")
+    response=$(gh api graphql -f owner="${REPO%%/*}" -f name="${REPO##*/}" -F number="$PR_NUMBER" ${cursor_args[@]+"${cursor_args[@]}"} -f query='
+      query($owner: String!, $name: String!, $number: Int!, $after: String) {
+        repository(owner: $owner, name: $name) {
+          pullRequest(number: $number) {
+            reviewThreads(first: 100, after: $after) {
+              pageInfo { hasNextPage endCursor }
+              nodes {
+                isResolved isOutdated path line originalLine
+                comments(first: 1) { totalCount nodes { author { login } body } }
+              }
             }
           }
         }
-      }
-    }' 2>/dev/null) || return 1
-  echo "$response" | jq -e '.errors == null and (.data.repository.pullRequest.reviewThreads | type == "object")' >/dev/null 2>&1 || return 1
-  echo "$response" | jq -r --arg r "$REVIEWER" '
-    .data.repository.pullRequest.reviewThreads.nodes[]?
-    | select(.comments.nodes[0].author.login == $r)
-    | "  •  " + (if .isResolved then "resolved" else "open" end)
-      + (if .isOutdated then ", outdated" else "" end)
-      + "  " + .path + ":" + ((.line // .originalLine) | tostring)
-      + "  (" + (.comments.totalCount | tostring) + " comment" + (if .comments.totalCount == 1 then "" else "s" end) + ") "
-      + (.comments.nodes[0].body | split("\n")[0] | if length > 100 then .[0:100] + "…" else . end)' 2>/dev/null | sort
+      }' 2>/dev/null) || return 1
+    echo "$response" | jq -e '.errors == null and (.data.repository.pullRequest.reviewThreads | type == "object")' >/dev/null 2>&1 || return 1
+    page_lines=$(echo "$response" | jq -r --arg r "$REVIEWER" '
+      .data.repository.pullRequest.reviewThreads.nodes[]?
+      | select(.comments.nodes[0].author.login == $r)
+      | "  •  " + (if .isResolved then "resolved" else "open" end)
+        + (if .isOutdated then ", outdated" else "" end)
+        + "  " + .path + ":" + ((.line // .originalLine) | tostring)
+        + "  (" + (.comments.totalCount | tostring) + " comment" + (if .comments.totalCount == 1 then "" else "s" end) + ") "
+        + (.comments.nodes[0].body | split("\n")[0] | if length > 100 then .[0:100] + "…" else . end)' 2>/dev/null) || return 1
+    [[ -n "$page_lines" ]] && lines+="${page_lines}"$'\n'
+    after=$(echo "$response" | jq -r 'if .data.repository.pullRequest.reviewThreads.pageInfo.hasNextPage == true then .data.repository.pullRequest.reviewThreads.pageInfo.endCursor else empty end' 2>/dev/null)
+    [[ -n "$after" ]] || break
+  done
+  [[ -z "$lines" ]] || printf '%s' "$lines" | sort
 }
 
 # Facts the re-review steps start from; printed only in --rereview mode.
