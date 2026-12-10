@@ -432,6 +432,14 @@ run_monitor --rereview confirm
 assert "an anchor that diverged from head names the rewrite instead of a range" [ "$(grep 'Re-review range' "$OUT")" = "  Re-review range: unknown (history rewritten): review the whole PR" ]
 
 reset_state
+pr_reviews "9 mihai CHANGES_REQUESTED sha-1"
+run_monitor --rereview confirm
+pr_meta OPEN sha-2
+touch "$FIX/compare_fails"
+run_monitor --rereview confirm
+assert "an anchor whose compare failed names the rewrite instead of a range" [ "$(grep 'Re-review range' "$OUT")" = "  Re-review range: unknown (history rewritten): review the whole PR" ]
+
+reset_state
 run_monitor --rereview always
 assert "an unknown re-review mode is rejected with usage" grep -q "Unknown --rereview mode: always" "$ERR"
 assert_not "an unknown re-review mode does not start watching" grep -q "Watching" "$ERR"
