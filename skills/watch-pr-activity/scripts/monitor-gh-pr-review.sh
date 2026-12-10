@@ -196,7 +196,8 @@ list_display() {
 
 # shellcheck disable=SC2016  # $owner/$name/$number are GraphQL variables, not shell
 fetch_reviewer_threads() {
-  gh api graphql -f owner="${REPO%%/*}" -f name="${REPO##*/}" -F number="$PR_NUMBER" -f query='
+  local response
+  response=$(gh api graphql -f owner="${REPO%%/*}" -f name="${REPO##*/}" -F number="$PR_NUMBER" -f query='
     query($owner: String!, $name: String!, $number: Int!) {
       repository(owner: $owner, name: $name) {
         pullRequest(number: $number) {
@@ -208,7 +209,9 @@ fetch_reviewer_threads() {
           }
         }
       }
-    }' 2>/dev/null | jq -r --arg r "$REVIEWER" '
+    }' 2>/dev/null) || return 1
+  echo "$response" | jq -e '.errors == null and (.data.repository.pullRequest.reviewThreads | type == "object")' >/dev/null 2>&1 || return 1
+  echo "$response" | jq -r --arg r "$REVIEWER" '
     .data.repository.pullRequest.reviewThreads.nodes[]?
     | select(.comments.nodes[0].author.login == $r)
     | "  •  " + (if .isResolved then "resolved" else "open" end)
@@ -220,7 +223,7 @@ fetch_reviewer_threads() {
 
 # Facts the re-review steps start from; printed only in --rereview mode.
 rereview_block() {
-  local reviews="$1" head="$2" last state commit id was threads
+  local reviews="$1" head="$2" threads="$3" last state commit id was
   last=$(echo "$reviews" | jq -c --arg r "$REVIEWER" \
     '[.[] | select(.user.login == $r and .state != "PENDING")] | last // empty' 2>/dev/null | tail -n 1)
 
@@ -244,8 +247,7 @@ rereview_block() {
     fi
   fi
 
-  threads=$(fetch_reviewer_threads || true)
-  echo "  Threads started by ${REVIEWER} (first 100):"
+  echo "  Threads started by ${REVIEWER}:"
   if [[ -n "$threads" ]]; then echo "$threads"; else echo "  •  none"; fi
 
   if [[ "$REREVIEW" == "auto-approve" ]]; then
@@ -408,7 +410,7 @@ while true; do
   if $ACTIONABLE; then
     printf '\n=== Actionable: %s#%s at %s ===\n' "$REPO" "$PR_NUMBER" "$(now)"
     printf '%s\n' "${SUMMARY[@]}"
-    [[ -n "$REREVIEW" ]] && rereview_block "$REVIEWS" "$NEW_HEAD"
+    [[ -n "$REREVIEW" ]] && rereview_block "$REVIEWS" "$NEW_HEAD" "$(cat "$CURRENT_THREADS_TMP")"
     exit 0
   fi
 

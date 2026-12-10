@@ -322,6 +322,19 @@ assert "a long thread opener is cut short" reported "src/d.ts:40 .*(1 comment) $
 assert "confirm mode says nothing gets posted without a go" reported "Post nothing without mihai's explicit go"
 
 reset_state
+run_monitor --rereview confirm
+pr_meta OPEN sha-2
+echo '{"errors":[{"message":"boom"}],"data":null}' > "$FIX/threads"
+run_monitor --rereview confirm
+assert "a GraphQL error body on the threads call leaves the watcher idle" [ "$STATUS" -eq 1 ]
+assert_not "a GraphQL error body reports no re-review block" reported "Re-review"
+assert_not "a GraphQL error body reports no new commit" reported "New commit"
+threads
+run_monitor --rereview confirm
+assert "a new head is still reported after the threads call recovers" reported "New commit"
+assert "the re-review block is present after the threads call recovers" reported "## Re-review (mode: confirm)"
+
+reset_state
 pr_reviews "9 mihai APPROVED sha-1"
 run_monitor --rereview auto-approve
 pr_reviews "9 mihai DISMISSED sha-1"
