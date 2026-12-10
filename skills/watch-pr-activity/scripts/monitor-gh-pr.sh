@@ -97,7 +97,7 @@ fetch_pr_review_ids() {
 
 fetch_pr_meta() {
   local out
-  out=$(gh pr view "$PR_NUMBER" --repo "$REPO" --json state,headRefOid 2>/dev/null) || return 1
+  out=$(gh pr view "$PR_NUMBER" --repo "$REPO" --json state,headRefOid,mergeStateStatus,reviewDecision 2>/dev/null) || return 1
   echo "$out" | jq -e 'type == "object" and (.state | type == "string")' >/dev/null 2>&1 || return 1
   echo "$out"
 }
@@ -156,7 +156,7 @@ ci_pending_count() {
 }
 
 ci_failing_part() {
-  [[ -n "$1" ]] || { echo "0 failing"; return; }
+  [[ "$1" == "CI: "[0-9]* ]] || { echo "0 failing"; return; }
   echo "$1" | sed -E 's/^CI: [0-9]+ passed, (.*), [0-9]+ cancelled.*/\1/'
 }
 
@@ -166,6 +166,16 @@ ci_line_wakes() {
     [[ "$line" != "$stored" ]]
   else
     [[ "$(ci_failing_part "$line")" != "$(ci_failing_part "$stored")" ]]
+  fi
+}
+
+pr_line_wakes() {
+  local line="$1" stored="$2"
+  [[ "$line" != "PR: UNKNOWN, "* ]] || return 1
+  if [[ -z "$stored" ]]; then
+    [[ "$line" == "PR: DIRTY, "* ]]
+  else
+    [[ "$line" != "$stored" ]]
   fi
 }
 
@@ -241,14 +251,18 @@ while true; do
 
   # CI checks
   CI_LINE=$(echo "$CI_JSON" | jq -r "$CI_LINE_JQ")
-  STORED_CI_LINE=$(head -n 1 "$REPORTED_STATUS_FILE" 2>/dev/null || true)
+  STORED_CI_LINE=$(sed -n 1p "$REPORTED_STATUS_FILE" 2>/dev/null || true)
+  STORED_PR_LINE=$(sed -n 2p "$REPORTED_STATUS_FILE" 2>/dev/null || true)
+  PR_LINE=$(echo "$PR_META" | jq -r '"PR: \(.mergeStateStatus), review \(if (.reviewDecision // "") == "" then "none" else .reviewDecision end)"')
 
-  if [[ "$CI_LINE" != "CI: no checks" ]] && ci_line_wakes "$CI_LINE" "$STORED_CI_LINE"; then
-    SUMMARY+=("## ${CI_LINE}")
-    SUMMARY+=("")
-    echo "$CI_LINE" > "$REPORTED_STATUS_FILE"
+  if { [[ "$CI_LINE" != "CI: no checks" ]] && ci_line_wakes "$CI_LINE" "$STORED_CI_LINE"; } ||
+    pr_line_wakes "$PR_LINE" "$STORED_PR_LINE"; then
+    SUMMARY+=("## ${CI_LINE}" "## ${PR_LINE}" "")
+    STORED_CI_LINE="$CI_LINE"
     ACTIONABLE=true
   fi
+  [[ "$PR_LINE" == "PR: UNKNOWN, "* ]] || STORED_PR_LINE="$PR_LINE"
+  printf '%s\n%s\n' "$STORED_CI_LINE" "$STORED_PR_LINE" > "$REPORTED_STATUS_FILE"
 
   # Regular PR comments
   NEW_REGULAR=$(new_ids "$REGULAR_IDS_FILE" "$CURRENT_REGULAR_TMP")

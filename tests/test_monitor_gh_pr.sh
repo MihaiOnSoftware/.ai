@@ -90,7 +90,10 @@ pr_reviews() {
     done | jq -s . > "$FIX/pr_reviews"
 }
 
-pr_meta() { printf '{"state":"%s","headRefOid":"%s"}\n' "$1" "$2" > "$FIX/pr_meta"; }
+pr_meta() {
+    printf '{"state":"%s","headRefOid":"%s","mergeStateStatus":"%s","reviewDecision":"%s"}\n' \
+        "$1" "$2" "${3:-BLOCKED}" "${4:-}" > "$FIX/pr_meta"
+}
 
 reset_state() {
     rm -rf "$TEST_DIR/state"
@@ -315,6 +318,13 @@ run_monitor
 echo '[{"name":"A","state":"COMPLETED","bucket":"pass"},{"name":"B","state":"COMPLETED","bucket":"fail"},{"name":"C","state":"COMPLETED","bucket":"fail"},{"name":"lint","state":"COMPLETED","bucket":"pass"}]' > "$FIX/checks"
 run_monitor
 assert "a shrinking failing set on the same head is reported" reported "CI: 2 passed, 2 failing (B, C), 0 cancelled, 0 skipped, 0 pending of 4 checks"
+
+# ── PR line: a fresh watch on a conflicted PR ────────────────────────────────
+
+reset_state
+pr_meta OPEN sha-1 DIRTY
+run_monitor
+assert "a fresh watch on a DIRTY PR reports it on the first run" reported "PR: DIRTY, review none"
 
 # ── PR state ──────────────────────────────────────────────────────────────────
 
