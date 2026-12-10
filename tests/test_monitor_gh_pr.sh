@@ -307,6 +307,15 @@ echo '[{"name":"unit","state":"COMPLETED","bucket":"fail"},{"name":"b","state":"
 run_monitor
 assert "the same run settling with the same failing set is reported once" reported "CI: 2 passed, 1 failing (unit), 0 cancelled, 0 skipped, 0 pending of 3 checks"
 
+# ── CI: the failing set shrinking while the run stays settled ─────────────
+
+reset_state
+echo '[{"name":"A","state":"COMPLETED","bucket":"fail"},{"name":"B","state":"COMPLETED","bucket":"fail"},{"name":"C","state":"COMPLETED","bucket":"fail"},{"name":"lint","state":"COMPLETED","bucket":"pass"}]' > "$FIX/checks"
+run_monitor
+echo '[{"name":"A","state":"COMPLETED","bucket":"pass"},{"name":"B","state":"COMPLETED","bucket":"fail"},{"name":"C","state":"COMPLETED","bucket":"fail"},{"name":"lint","state":"COMPLETED","bucket":"pass"}]' > "$FIX/checks"
+run_monitor
+assert "a shrinking failing set on the same head is reported" reported "CI: 2 passed, 2 failing (B, C), 0 cancelled, 0 skipped, 0 pending of 4 checks"
+
 # ── PR state ──────────────────────────────────────────────────────────────────
 
 reset_state
