@@ -334,6 +334,15 @@ pr_meta OPEN sha-1 CLEAN APPROVED
 run_monitor
 assert "a PR going from BLOCKED to CLEAN with approval is reported on the same head" reported "PR: CLEAN, review APPROVED"
 
+# ── PR line: reported together with a CI wake ────────────────────────────────
+
+reset_state
+echo '[{"name":"lint","state":"IN_PROGRESS","bucket":"pending"}]' > "$FIX/checks"
+run_monitor
+echo '[{"name":"lint","state":"COMPLETED","bucket":"fail"}]' > "$FIX/checks"
+run_monitor
+assert "a CI wake also reports the unchanged PR line" reported "## PR: BLOCKED, review none"
+
 # ── PR line: an UNKNOWN merge state is skipped, not stored ──────────────────
 
 reset_state
