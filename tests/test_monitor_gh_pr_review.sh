@@ -286,6 +286,13 @@ assert "a resolved reviewer thread wakes the watcher" [ "$STATUS" -eq 0 ]
 assert "a resolved reviewer thread is reported as changed" reported "Review threads changed"
 assert "the changed thread is shown as resolved" reported "now:.*resolved"
 
+reset_state
+threads "false false src/a.ts 10 1 mihai minor: untested"
+run_monitor
+run_monitor
+assert "unchanged reviewer threads across a re-arm stay idle" [ "$STATUS" -eq 1 ]
+assert_not "unchanged reviewer threads are not reported as changed" reported "Review threads changed"
+
 # ── Re-review mode ────────────────────────────────────────────────────────────
 
 reset_state
