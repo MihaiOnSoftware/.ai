@@ -272,6 +272,14 @@ echo '[{"name":"lint","state":"COMPLETED","bucket":"fail"}]' > "$FIX/checks"
 run_monitor
 assert "pass then fail on the same head reports the fail" reported "0 passed, 1 failing (lint)"
 
+# ── CI: settled with no pass and no failure ──────────────────────────────────
+
+reset_state
+echo '[{"name":"e2e","state":"COMPLETED","bucket":"cancel"},{"name":"docs","state":"COMPLETED","bucket":"skipping"}]' > "$FIX/checks"
+run_monitor
+assert "a settled set with no pass and no failure reports its cancelled and skipped counts" reported "CI: 0 passed, 0 failing, 1 cancelled (e2e), 1 skipped, 0 pending of 2 checks"
+assert_not "a settled set with no pass and no failure is not reported as CI Passed" reported "CI Passed"
+
 # ── PR state ──────────────────────────────────────────────────────────────────
 
 reset_state
