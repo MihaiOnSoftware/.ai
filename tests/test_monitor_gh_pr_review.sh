@@ -170,6 +170,7 @@ compare_json 0 "abc123def45 Fix the thing"
 run_monitor
 assert "new head is reported" reported "New commit(s) — head sha-1 → sha-2"
 assert "new commit subject is listed" reported "Fix the thing"
+assert_not "a linear compare prints no rewrite note" reported "force-push or rebase"
 
 run_monitor
 assert "same head is not re-reported" [ "$STATUS" -eq 1 ]
