@@ -275,6 +275,17 @@ pr_reviews "9 other DISMISSED sha-1"
 run_monitor
 assert "another reviewer's dismissal is not reported" [ "$STATUS" -eq 1 ]
 
+# ── Review threads ────────────────────────────────────────────────────────────
+
+reset_state
+threads "false false src/a.ts 10 1 mihai minor: untested"
+run_monitor
+threads "true false src/a.ts 10 1 mihai minor: untested"
+run_monitor
+assert "a resolved reviewer thread wakes the watcher" [ "$STATUS" -eq 0 ]
+assert "a resolved reviewer thread is reported as changed" reported "Review threads changed"
+assert "the changed thread is shown as resolved" reported "now:.*resolved"
+
 # ── Re-review mode ────────────────────────────────────────────────────────────
 
 reset_state

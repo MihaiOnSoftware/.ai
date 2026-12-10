@@ -95,13 +95,15 @@ HEAD_SHA_FILE="$STATE_DIR/head_sha"
 REQUESTED_FILE="$STATE_DIR/requested_reviewers"
 REVIEWER_STATES_FILE="$STATE_DIR/reviewer_review_states"
 DISMISSED_FROM_FILE="$STATE_DIR/dismissed_from"
+THREAD_STATE_FILE="$STATE_DIR/thread_state"
 INITIALIZED_FILE="$STATE_DIR/initialized"
 
 CURRENT_REGULAR_TMP=$(mktemp)
 CURRENT_REVIEW_TMP=$(mktemp)
 CURRENT_PR_REVIEWS_TMP=$(mktemp)
 CURRENT_STATES_TMP=$(mktemp)
-trap 'rm -f "$CURRENT_REGULAR_TMP" "$CURRENT_REVIEW_TMP" "$CURRENT_PR_REVIEWS_TMP" "$CURRENT_STATES_TMP"' EXIT
+CURRENT_THREADS_TMP=$(mktemp)
+trap 'rm -f "$CURRENT_REGULAR_TMP" "$CURRENT_REVIEW_TMP" "$CURRENT_PR_REVIEWS_TMP" "$CURRENT_STATES_TMP" "$CURRENT_THREADS_TMP"' EXIT
 
 # ── Helpers ────────────────────────────────────────────────────────────────────
 now() { date '+%H:%M:%S'; }
@@ -213,7 +215,7 @@ fetch_reviewer_threads() {
       + (if .isOutdated then ", outdated" else "" end)
       + "  " + .path + ":" + ((.line // .originalLine) | tostring)
       + "  (" + (.comments.totalCount | tostring) + " comment" + (if .comments.totalCount == 1 then "" else "s" end) + ") "
-      + (.comments.nodes[0].body | split("\n")[0] | if length > 100 then .[0:100] + "…" else . end)' 2>/dev/null || true
+      + (.comments.nodes[0].body | split("\n")[0] | if length > 100 then .[0:100] + "…" else . end)' 2>/dev/null | sort
 }
 
 # Facts the re-review steps start from; printed only in --rereview mode.
@@ -242,7 +244,7 @@ rereview_block() {
     fi
   fi
 
-  threads=$(fetch_reviewer_threads)
+  threads=$(fetch_reviewer_threads || true)
   echo "  Threads started by ${REVIEWER} (first 100):"
   if [[ -n "$threads" ]]; then echo "$threads"; else echo "  •  none"; fi
 
@@ -276,6 +278,7 @@ while true; do
   fetch_regular_ids > "$CURRENT_REGULAR_TMP" || FAILED_CALLS+=("comments")
   fetch_review_ids > "$CURRENT_REVIEW_TMP" || FAILED_CALLS+=("review-comments")
   REVIEWS=$(fetch_pr_reviews) || FAILED_CALLS+=("reviews")
+  fetch_reviewer_threads > "$CURRENT_THREADS_TMP" || FAILED_CALLS+=("threads")
 
   if [[ ${#FAILED_CALLS[@]} -gt 0 ]]; then
     CONSECUTIVE_FAILED_POLLS=$((CONSECUTIVE_FAILED_POLLS + 1))
@@ -305,6 +308,7 @@ while true; do
     cp "$CURRENT_REVIEW_TMP"  "$REVIEW_IDS_FILE"
     review_ids "$REVIEWS"      > "$PR_REVIEWS_IDS_FILE"
     reviewer_states "$REVIEWS" > "$REVIEWER_STATES_FILE"
+    cp "$CURRENT_THREADS_TMP"  "$THREAD_STATE_FILE"
     touch "$INITIALIZED_FILE"
     R=$(wc -l < "$REGULAR_IDS_FILE"    | tr -d ' ')
     V=$(wc -l < "$REVIEW_IDS_FILE"     | tr -d ' ')
@@ -385,6 +389,21 @@ while true; do
     ACTIONABLE=true
   fi
   cp "$CURRENT_STATES_TMP" "$REVIEWER_STATES_FILE"
+
+  THREADS_WAS=$(comm -23 "$THREAD_STATE_FILE" "$CURRENT_THREADS_TMP")
+  THREADS_NOW=$(comm -13 "$THREAD_STATE_FILE" "$CURRENT_THREADS_TMP")
+  if [[ -n "$THREADS_WAS" || -n "$THREADS_NOW" ]]; then
+    SUMMARY+=("## Review threads changed")
+    while IFS= read -r line; do
+      [[ -n "$line" ]] && SUMMARY+=("was:${line}")
+    done <<< "$THREADS_WAS"
+    while IFS= read -r line; do
+      [[ -n "$line" ]] && SUMMARY+=("now:${line}")
+    done <<< "$THREADS_NOW"
+    SUMMARY+=("")
+    cp "$CURRENT_THREADS_TMP" "$THREAD_STATE_FILE"
+    ACTIONABLE=true
+  fi
 
   if $ACTIONABLE; then
     printf '\n=== Actionable: %s#%s at %s ===\n' "$REPO" "$PR_NUMBER" "$(now)"
