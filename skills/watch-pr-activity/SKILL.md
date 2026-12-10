@@ -35,7 +35,7 @@ Done when you have the repo, the PR number and the role. If `gh pr view` finds n
 | Role | Command | Reports |
 |---|---|---|
 | Author | `./scripts/monitor-gh-pr.sh <REPO> <PR_NUMBER> [--interval N]` | CI and PR status (on change), merge/close, new comments and reviews |
-| Reviewer | `./scripts/monitor-gh-pr-review.sh <REPO> <PR_NUMBER> [--interval N] [--rereview MODE]` | merge/close, new commits with subjects, re-review requests, dismissals of the reviewer's reviews, new comments and reviews |
+| Reviewer | `./scripts/monitor-gh-pr-review.sh <REPO> <PR_NUMBER> [--interval N] [--rereview MODE]` | merge/close, new commits with subjects, re-review requests, dismissals of the reviewer's reviews, new comments and reviews, changes to the reviewer's own threads (resolved, unresolved, replied to, outdated, started or removed) |
 
 Run it in the background (a monitoring tool if your harness has one). Done when the first poll has logged `Watching ...` and no error.
 
