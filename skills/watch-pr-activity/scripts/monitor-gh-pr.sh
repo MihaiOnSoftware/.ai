@@ -19,8 +19,7 @@ Arguments:
   --interval  Polling interval in seconds (default: 60)
 
 Exits 0 with a human-readable summary when something actionable occurs:
-  • A CI check fails
-  • All CI checks pass
+  • The CI status line changes
   • New PR comments appear
   • New inline review comments appear
 
