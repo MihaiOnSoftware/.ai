@@ -25,6 +25,7 @@ Read the `## Re-review` block the script appends. Merged or closed: stop and rep
 
 1. **Pick the work.** The range comes from his last review's commit, not from your last re-review.
    - `Re-review range: <old>...<new>`: run steps 2 to 4.
+   - `unknown (history rewritten)` (the Re-review range value) means review the whole PR at head; step 2c's `range-diff` can still show it was a rebase only.
    - `Re-review range: none`: the code he reviewed is unchanged; run the resolution check (2a) only, for new replies or thread changes.
    - `No review by <reviewer> yet`: there is nothing of theirs to re-review; tell the user so and stop (do not re-arm, no full review).
    - Woken only by your own post: re-arm and say nothing.

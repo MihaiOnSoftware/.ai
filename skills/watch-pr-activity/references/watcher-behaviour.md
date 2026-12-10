@@ -9,5 +9,7 @@ What each event should and should not do, for telling a real bug from expected b
 - **Wake rule** (author): a `DIRTY` PR line wakes at the first poll; `UNKNOWN` is skipped. Once nothing is pending, the CI line wakes when it changes (the settle). While checks run, only a new failure wakes. The PR line carries across heads; only the CI line resets on a new head. Manual gates are not pending. `CI: no checks` never wakes on its own (a PR with no checks is watched for comments, reviews and the PR line until checks appear).
 - **Dismissals fire on the state change** (reviewer): a review already dismissed at baseline never fires.
 - **Re-review requests fire when the reviewer enters the requested set** after the watch starts; a request already pending at baseline never fires.
-- **A force-push or rebase** shows as `force-push or rebase: <old> → <new>` instead of a commit list.
+- **A force-push or rebase** shows `force-push or rebase: <old> → <new>` first, followed by the new commits when GitHub lists them.
 - **Failed calls** compare and advance nothing; five failed polls in a row end the watch with `## Watch error`; no checks reported is not a failure.
+- **Known limitation (re-review anchor):** the anchor is the reviewer's latest non-pending review, so an empty-body COMMENTED review that GitHub creates for a single inline comment or thread reply can become the anchor and hide earlier commits from the range.
+- **Known limitation (base branch):** a base-branch change with an unchanged head, such as a stacked PR retargeted when its parent merges, neither wakes the reviewer watcher nor changes the re-review range.
