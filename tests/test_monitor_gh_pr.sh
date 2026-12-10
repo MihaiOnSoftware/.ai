@@ -291,6 +291,13 @@ echo '[{"name":"a","state":"COMPLETED","bucket":"pass"},{"name":"b","state":"COM
 run_monitor
 assert "the next run with 1 pending and 2 passed is idle" [ "$STATUS" -eq 1 ]
 
+# ── CI: new failure while checks still run ─────────────────────────────────
+
+reset_state
+echo '[{"name":"unit","state":"COMPLETED","bucket":"fail"},{"name":"b","state":"IN_PROGRESS","bucket":"pending"},{"name":"c","state":"IN_PROGRESS","bucket":"pending"}]' > "$FIX/checks"
+run_monitor
+assert "a new failure while checks still run is reported" reported "CI: 0 passed, 1 failing (unit), 0 cancelled, 0 skipped, 2 pending of 3 checks"
+
 # ── PR state ──────────────────────────────────────────────────────────────────
 
 reset_state
