@@ -338,6 +338,24 @@ assert "a reviewer thread on the first page is listed" reported "src/a.ts:10 .*f
 assert "a reviewer thread on a later page is listed" reported "src/z.ts:99 .*second page thread"
 
 reset_state
+pr_reviews "9 mihai CHANGES_REQUESTED sha-1"
+threads_page "$FIX/threads" cursor-1 "false false src/a.ts 10 1 mihai first page thread"
+threads_page "$FIX/threads_p2" "" "false false src/z.ts 99 1 mihai second page thread"
+run_monitor --rereview confirm
+pr_meta OPEN sha-2
+echo '{"errors":[{"message":"boom"}],"data":null}' > "$FIX/threads_p2"
+run_monitor --rereview confirm
+assert "a failing later threads page leaves the watcher idle" [ "$STATUS" -eq 1 ]
+assert_not "a failing later threads page reports no re-review block" reported "Re-review"
+assert_not "a failing later threads page reports no new commit" reported "New commit"
+assert_not "a failing later threads page lists no partial threads" reported "first page thread"
+threads_page "$FIX/threads_p2" "" "false false src/z.ts 99 1 mihai second page thread"
+run_monitor --rereview confirm
+assert "a new head is reported once the later threads page recovers" reported "New commit"
+assert "the first page's threads are listed once the later page recovers" reported "src/a.ts:10 .*first page thread"
+assert "the later page's threads are listed once the later page recovers" reported "src/z.ts:99 .*second page thread"
+
+reset_state
 run_monitor --rereview confirm
 pr_meta OPEN sha-2
 echo '{"errors":[{"message":"boom"}],"data":null}' > "$FIX/threads"
