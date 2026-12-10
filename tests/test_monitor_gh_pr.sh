@@ -326,6 +326,14 @@ pr_meta OPEN sha-1 DIRTY
 run_monitor
 assert "a fresh watch on a DIRTY PR reports it on the first run" reported "PR: DIRTY, review none"
 
+# ── PR line: a change on the same head ───────────────────────────────────────
+
+reset_state
+run_monitor
+pr_meta OPEN sha-1 CLEAN APPROVED
+run_monitor
+assert "a PR going from BLOCKED to CLEAN with approval is reported on the same head" reported "PR: CLEAN, review APPROVED"
+
 # ── PR state ──────────────────────────────────────────────────────────────────
 
 reset_state
