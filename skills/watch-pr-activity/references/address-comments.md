@@ -26,7 +26,7 @@ gh api graphql -f query='mutation { resolveReviewThread(input: { threadId: "<thr
 
 ## CI
 
-On a failing check, read its log (`gh run view <run-id> --log-failed`). If this PR caused it, fix it like a non-controversial comment. If it looks unrelated or flaky, tell the user instead of changing code for it.
+Read the CI and PR lines and judge what they need. On a failing check, read its log (`gh run view <run-id> --log-failed`). If this PR caused it, fix it like a non-controversial comment. If it looks unrelated or flaky, tell the user instead of changing code for it.
 
 ## Re-requesting review
 
@@ -45,4 +45,4 @@ Re-arm the watcher after every wake until all three hold or the PR merges or clo
 
 - `reviewDecision` is `APPROVED`
 - no unresolved review threads
-- CI passing
+- nothing in the CI and PR lines you judge blocking

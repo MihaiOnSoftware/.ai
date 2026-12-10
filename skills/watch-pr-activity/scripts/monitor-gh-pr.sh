@@ -11,7 +11,7 @@ usage() {
   cat >&2 <<'EOF'
 Usage: monitor-gh-pr.sh <REPO> <PR_NUMBER> [--interval <seconds>]
 
-Monitor a GitHub PR for CI failures, CI success, and new comments.
+Monitor a GitHub PR for CI and PR status changes, new comments, and merge/close.
 
 Arguments:
   REPO        Repository in owner/repo format (e.g. MaintainX/maintainx)
@@ -19,14 +19,15 @@ Arguments:
   --interval  Polling interval in seconds (default: 60)
 
 Exits 0 with a human-readable summary when something actionable occurs:
-  • The CI status line changes
+  • The CI or PR status line changes
+  • The PR is merged or closed
   • New PR comments appear
   • New inline review comments appear
 
 State is stored in $MONITOR_GH_PR_STATE_ROOT/monitor-gh-pr-<slug>-<pr>/ (default
 root: /tmp). Delete that directory to reset the comment baseline (so existing
-comments are re-reported on next run). CI pass/fail results are reported once per
-PR head commit; a new push resets them.
+comments are re-reported on next run). A new push clears the stored CI line;
+the PR line carries over.
 EOF
   exit 1
 }

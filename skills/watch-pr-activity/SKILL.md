@@ -34,7 +34,7 @@ Done when you have the repo, the PR number and the role. If `gh pr view` finds n
 
 | Role | Command | Reports |
 |---|---|---|
-| Author | `./scripts/monitor-gh-pr.sh <REPO> <PR_NUMBER> [--interval N]` | CI failures, CI success, new comments and reviews, merge/close (the watch stops) |
+| Author | `./scripts/monitor-gh-pr.sh <REPO> <PR_NUMBER> [--interval N]` | CI and PR status (on change), merge/close, new comments and reviews |
 | Reviewer | `./scripts/monitor-gh-pr-review.sh <REPO> <PR_NUMBER> [--interval N] [--rereview MODE]` | merge/close, new commits with subjects, re-review requests, dismissals of the reviewer's reviews, new comments and reviews |
 
 Run it in the background (a monitoring tool if your harness has one). Done when the first poll has logged `Watching ...` and no error.
@@ -48,9 +48,9 @@ Tell the user what the watcher is watching (repo, PR number, role, poll interval
 Read the summary, report it, act, then re-arm by running the same command again. The baseline carries over, so only newer events fire.
 
 **Author:**
-- Report whether CI passed or failed (naming failing checks) and the new comments by count and type.
+- Read the `CI:` and `PR:` lines and judge what they need; which failing or cancelled check matters is yours to decide. `UNSTABLE` means only non-required checks are red; `DIRTY` means merge conflicts. Report the new comments by count and type.
 - Address them with [references/address-comments.md](references/address-comments.md), which defines non-controversial (fix, push, 👍, resolve) and controversial (investigate, bring to the user), fixes CI the PR broke and re-requests review.
-- Re-arm until the PR is approved, has no unresolved threads and CI passes, or until the PR merges or closes, or until the user, or whoever started the watch, sets another stop point.
+- Re-arm until the PR is approved, has no unresolved threads and the CI and PR lines show nothing you judge blocking, or until the PR merges or closes, or until the user, or whoever started the watch, sets another stop point.
 
 **Reviewer:**
 - On merge/close, report it and end the watch.
