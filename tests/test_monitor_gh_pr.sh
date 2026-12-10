@@ -334,6 +334,19 @@ pr_meta OPEN sha-1 CLEAN APPROVED
 run_monitor
 assert "a PR going from BLOCKED to CLEAN with approval is reported on the same head" reported "PR: CLEAN, review APPROVED"
 
+# ── PR line: an UNKNOWN merge state is skipped, not stored ──────────────────
+
+reset_state
+pr_meta OPEN sha-1 DIRTY
+run_monitor
+pr_meta OPEN sha-1 UNKNOWN
+run_monitor
+assert "an UNKNOWN merge state after a reported DIRTY is idle" [ "$STATUS" -eq 1 ]
+
+pr_meta OPEN sha-1 DIRTY
+run_monitor
+assert "a DIRTY poll after an UNKNOWN one is idle, as the last known DIRTY was kept" [ "$STATUS" -eq 1 ]
+
 # ── PR state ──────────────────────────────────────────────────────────────────
 
 reset_state
