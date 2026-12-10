@@ -298,6 +298,15 @@ echo '[{"name":"unit","state":"COMPLETED","bucket":"fail"},{"name":"b","state":"
 run_monitor
 assert "a new failure while checks still run is reported" reported "CI: 0 passed, 1 failing (unit), 0 cancelled, 0 skipped, 2 pending of 3 checks"
 
+# ── CI: the same run settling with the same failing set ───────────────────
+
+reset_state
+echo '[{"name":"unit","state":"COMPLETED","bucket":"fail"},{"name":"b","state":"IN_PROGRESS","bucket":"pending"},{"name":"c","state":"IN_PROGRESS","bucket":"pending"}]' > "$FIX/checks"
+run_monitor
+echo '[{"name":"unit","state":"COMPLETED","bucket":"fail"},{"name":"b","state":"COMPLETED","bucket":"pass"},{"name":"c","state":"COMPLETED","bucket":"pass"}]' > "$FIX/checks"
+run_monitor
+assert "the same run settling with the same failing set is reported once" reported "CI: 2 passed, 1 failing (unit), 0 cancelled, 0 skipped, 0 pending of 3 checks"
+
 # ── PR state ──────────────────────────────────────────────────────────────────
 
 reset_state
