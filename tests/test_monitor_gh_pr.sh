@@ -347,6 +347,16 @@ pr_meta OPEN sha-1 DIRTY
 run_monitor
 assert "a DIRTY poll after an UNKNOWN one is idle, as the last known DIRTY was kept" [ "$STATUS" -eq 1 ]
 
+# ── PR line: a new head carries the stored PR line over ─────────────────────
+
+reset_state
+echo '[{"name":"unit","state":"IN_PROGRESS","bucket":"pending"}]' > "$FIX/checks"
+pr_meta OPEN sha-1 DIRTY
+run_monitor
+pr_meta OPEN sha-2 BLOCKED
+run_monitor
+assert "a push that resolves a conflict reports the PR line while checks still run" reported "PR: BLOCKED, review none"
+
 # ── PR state ──────────────────────────────────────────────────────────────────
 
 reset_state

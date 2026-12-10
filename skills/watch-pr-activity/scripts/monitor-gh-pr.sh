@@ -123,7 +123,7 @@ reset_reported_status_on_new_head() {
   local head="$1" prev
   prev=$(cat "$HEAD_SHA_FILE" 2>/dev/null || true)
   if [[ "$head" != "$prev" ]]; then
-    rm -f "$REPORTED_STATUS_FILE"
+    printf '\n%s\n' "$(sed -n 2p "$REPORTED_STATUS_FILE" 2>/dev/null)" > "$REPORTED_STATUS_FILE"
     echo "$head" > "$HEAD_SHA_FILE"
   fi
 }
