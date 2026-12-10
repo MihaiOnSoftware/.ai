@@ -157,18 +157,36 @@ newly_dismissed() {
   awk 'FILENAME==ARGV[1] { was[$1]=$2; next } $2=="DISMISSED" && ($1 in was) && was[$1]!="DISMISSED" { print $1, was[$1] }' "$1" "$2"
 }
 
-# One line per commit between two heads; falls back when compare fails
-# (e.g. force-push or rebase makes the old head unreachable). On failure gh
-# prints the HTTP error body on stdout, so the exit status decides, not output.
-list_new_commits() {
-  local old="$1" new="$2" commits
-  if commits=$(gh api "/repos/${REPO}/compare/${old}...${new}" \
-    --jq '.commits[] | "  •  " + .sha[0:11] + " " + (.commit.message | split("\n")[0])' \
-    2>/dev/null) && [[ -n "$commits" ]]; then
-    echo "$commits"
+# Fetches compare/<old>...<new> once. Sets COMPARE_BODY and COMPARE_ANCESTRY
+# (yes, no, or unknown) for whether old is an ancestor of new. When the call
+# fails gh prints the HTTP error body on stdout, so the exit status decides,
+# not output.
+compare_ancestry() {
+  local old="$1" new="$2"
+  if COMPARE_BODY=$(gh api "/repos/${REPO}/compare/${old}...${new}" 2>/dev/null); then
+    if [[ "$(jq -r '.behind_by' <<< "$COMPARE_BODY")" == 0 ]]; then
+      COMPARE_ANCESTRY=yes
+    else
+      COMPARE_ANCESTRY=no
+    fi
   else
+    COMPARE_BODY=""
+    COMPARE_ANCESTRY=unknown
+  fi
+}
+
+# The rewrite note when old is not an ancestor of new (or the compare failed
+# or lists nothing), then one line per commit the compare returned.
+list_new_commits() {
+  local old="$1" new="$2" commits=""
+  compare_ancestry "$old" "$new"
+  if [[ "$COMPARE_ANCESTRY" != unknown ]]; then
+    commits=$(jq -r '.commits[] | "  •  " + .sha[0:11] + " " + (.commit.message | split("\n")[0])' <<< "$COMPARE_BODY")
+  fi
+  if [[ "$COMPARE_ANCESTRY" != yes || -z "$commits" ]]; then
     echo "  •  (force-push or rebase: ${old:0:11} → ${new:0:11})"
   fi
+  if [[ -n "$commits" ]]; then echo "$commits"; fi
 }
 
 # IDs present in $2 but absent from $1 (both are file paths).

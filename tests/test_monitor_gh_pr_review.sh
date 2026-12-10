@@ -105,12 +105,20 @@ threads_page() {
 
 threads() { threads_page "$FIX/threads" "" "$@"; }
 
+# compare_json <behind_by> then one argument per commit: "<sha> <subject>".
+compare_json() {
+    local behind="$1"
+    shift
+    printf '%s\n' "$@" | jq -Rn --argjson behind "$behind" '{behind_by: $behind, commits: [inputs | select(length > 0) | split(" ")
+        | {sha: .[0], commit: {message: (.[1:] | join(" "))}}]}' > "$FIX/compare"
+}
+
 reset_state() {
     rm -rf "$TEST_DIR/state"
     mkdir -p "$TEST_DIR/state"
     : > "$FIX/regular"
     : > "$FIX/review"
-    : > "$FIX/compare"
+    compare_json 0
     rm -f "$FIX/compare_fails" "$FIX/fail" "$FIX/fail_calls" "$FIX/sleeps" "$FIX/threads_p2"
     pr_reviews
     threads
@@ -158,7 +166,7 @@ assert "closed PR is reported" reported "PR is CLOSED"
 reset_state
 run_monitor
 pr_meta OPEN sha-2
-echo '  •  abc123def45 Fix the thing' > "$FIX/compare"
+compare_json 0 "abc123def45 Fix the thing"
 run_monitor
 assert "new head is reported" reported "New commit(s) — head sha-1 → sha-2"
 assert "new commit subject is listed" reported "Fix the thing"
@@ -167,7 +175,7 @@ run_monitor
 assert "same head is not re-reported" [ "$STATUS" -eq 1 ]
 
 pr_meta OPEN sha-3
-: > "$FIX/compare"
+compare_json 1
 run_monitor
 assert "unreachable compare falls back to force-push note" reported "force-push or rebase: sha-2 → sha-3"
 
@@ -177,6 +185,16 @@ touch "$FIX/compare_fails"
 run_monitor
 assert "a failed compare falls back to the force-push note" reported "force-push or rebase: sha-3 → sha-4"
 assert_not "a failed compare does not print the error body" reported "Not Found"
+
+reset_state
+run_monitor
+pr_meta OPEN sha-2
+compare_json 2 "aaa111bbb22 First rewritten commit" "ccc333ddd44 Second rewritten commit"
+run_monitor
+expected="  •  (force-push or rebase: sha-1 → sha-2)
+  •  aaa111bbb22 First rewritten commit
+  •  ccc333ddd44 Second rewritten commit"
+assert "a diverged compare prints the rewrite note, then both commits" [ "$(grep -A2 'force-push or rebase' "$OUT")" = "$expected" ]
 
 # ── Review requests ───────────────────────────────────────────────────────────
 
