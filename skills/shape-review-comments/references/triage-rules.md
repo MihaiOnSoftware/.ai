@@ -21,7 +21,7 @@ These never make it into a posted comment, regardless of how interesting the und
 - Same reasoning: if it's "for the compiler", it's not worth a comment
 
 **Already answered elsewhere**
-- Questions of fact the PR description answers: what the code does, whether a ticket exists, whether a choice was deliberate. It does not answer whether a deliberate choice is the right one. A finding that a deliberate choice departs from precedent, a rule or the REST contract is not dropped for being deliberate (the other drop rules still apply: already resolved with the author, already raised in an earlier round); it is kept at the severity the evidence supports (a deliberate spec/runtime disagreement is still `minor:` or `major:`); when the only open point is whether the choice was right, it is a `question:` or `discussion:`. Either way it cites the author's stated reason and carries `human call`: in its triage-log decision and as a one-line note under the shaped comment, so the reviewer decides whether to post it.
+- Questions of fact the PR description answers: what the code does, whether a ticket exists, whether a choice was deliberate. It does not answer whether a deliberate choice is the right one. A finding that a deliberate choice departs from precedent, a rule or the REST contract is not dropped for being deliberate (the other drop rules still apply: already resolved with the author, already raised in an earlier round); it is kept at the severity the evidence supports (a deliberate spec/runtime disagreement is still `minor:` or `major:`, and so is a stated rationale the code contradicts); when the reviewer has no evidence either way and the choice is the author's to make, it is a `question:` or `discussion:` that has passed the question test below. Either way it cites the author's stated reason and carries `human call`: in its triage-log decision and as a one-line note under the shaped comment, so the reviewer decides whether to post it.
 - Things the author and reviewer already discussed and resolved in DMs or prior comments
 - Pre-existing code the PR only moves or touches incidentally — note it at most, don't block on it
 
@@ -80,10 +80,29 @@ Logic that can produce wrong output under reachable inputs. Label based on sever
 | `nit:` | Style, test naming, assertion quality, cosmetic improvements. Explicitly ignorable. | Never |
 | `minor:` | Worth doing — untested branches, weak assertions, naming, structural cleanups. Author's call. | No |
 | `major:` | Must fix — logic error, unrelated change carried in the PR, new export with zero substantive test coverage. | Yes |
-| `question:` | Genuine inquiry — behavior that might be deliberate, design choice worth confirming. | No |
-| `discussion:` | Out-of-scope design exploration. Expects an answer, not a change. | No |
+| `question:` | Genuine inquiry — a decision only the author can make. Only after passing the question test below. | No |
+| `discussion:` | Out-of-scope design exploration. Expects an answer, not a change. Same question test. | No |
 
 **Missing tests are `minor:`, not blockers** — unless the tested behavior is a core invariant with no other safety net.
+
+---
+
+## Question test
+
+A finding leaves triage as `question:` or `discussion:` only when **both** hold:
+
+(a) **Not inferable.** You looked for the answer in the diff, the PR description, the commit messages, the ticket text you were given, code comments near the finding and sibling code, and it is not there.
+
+(b) **Author's decision.** What is left to ask is a decision only the author can make (scope, intent, a trade-off), not a fact you could have established or an observation you are hedging.
+
+The test is about the label, not the grammar: Mihai phrases most comments as questions, and a `major:` that ends in "should this be an upsert?" is still a `major:`. Apply it to every finding a reviewer labelled `question` or `discussion`, and to every finding you are about to label `question:` or `discussion:`. The triage-log reason for such a finding starts with the branch that applied:
+
+- `answered: <where>` — (a) fails. Drop it, or keep the defect that remains at the severity the evidence supports, citing what you found.
+- `observation` — (b) fails. Label it by the evidence (`nit:`/`minor:`/`major:`) and state the claim; question-form wording is fine.
+- `out of band: <what>` — (a) holds but nobody can settle it from the repo (environment state, a manual provisioning step, a partner system). Not a line comment: one line in the review-level notes as a precondition to verify.
+- `author decision: <what>` — both hold. Keep it; the comment is just the question. Deliberate choices land here with `human call`, as above.
+
+A finding whose own triage reason says the answer is inferable or borderline, or suggests the reviewer drop it, has failed the test: it does not stay a `question:`. A question the raising reviewer concedes in its own text ("fine without it") is dropped.
 
 ---
 

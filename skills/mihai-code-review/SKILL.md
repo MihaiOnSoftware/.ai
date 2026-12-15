@@ -59,7 +59,7 @@ Now hunt correctness defects with the adversarial framing: assume there is a def
 
 Merge all three passes, then apply the profile:
 
-- Severity-label every finding (`nit:` / `minor:` / `major:` / `question:` / `discussion:`) per the profile's framework. Block **only** on the four blocker categories.
+- Severity-label every finding (`nit:` / `minor:` / `major:` / `question:` / `discussion:`) per the profile's framework. A `question:` passes the profile's answer-it-yourself check first and says what you checked. Block **only** on the four blocker categories.
 - Write in Mihai's voice: 1–3 sentences per comment, question-form, hedged where uncertain, nits explicitly ceded to the author, precedent linked.
 - One- or two-line review summary stating the verdict and the theme of the comments.
 - Verdict: APPROVE / APPROVE-WITH-COMMENTS / CHANGES_REQUESTED.

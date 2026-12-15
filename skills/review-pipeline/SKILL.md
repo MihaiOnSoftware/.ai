@@ -53,7 +53,7 @@ target (branch / PR / diff)
 
 Launch all four reviewers in one turn, as async, fresh-context subagents, so none anchors on another's framing. Each gets the same three inputs (the diff at the pinned commit, the repo root, the PR description) and writes its output to its `<wip>` file. No reviewer sees another reviewer's output.
 
-- **1a, adversarial loop.** Findings-only mode: the code is someone else's, so it reports accepted findings and leaves the repo unchanged. Nothing changes between rounds, so the loop ends on "repeated findings"; that is the normal exit. Returns findings labelled `nit` / `minor` / `major` / `question`.
+- **1a, adversarial loop.** Findings-only mode: the code is someone else's, so it reports accepted findings and leaves the repo unchanged. Nothing changes between rounds, so the loop ends on "repeated findings"; that is the normal exit. Returns accepted findings labelled `nit` / `minor` / `major`; what it could not verify is a residual risk in its report, not a finding.
 - **1b, Mihai review.** Returns verdict, summary, line comments and the sweep log.
 - **1c, pattern lens.** Only fit with the codebase: does the diff use existing patterns, introduce new ones, cleave to existing conventions (documented and unwritten). Returns verdict, answers to the three questions, line comments with precedent links, and a conformance table classifying every construct FOLLOWS / DEVIATES / NEW.
 - **1d, rules lens.** Only Mihai's code quality, testing and cleanup rules (`~/.ai/rules`, the files his `AGENTS.md` is built from). Returns verdict, summary, line comments each citing the rule it breaks, and a rule log listing every rule with its findings or why it is clean.
@@ -74,6 +74,8 @@ The source lists every reviewer that raised it, comma-separated (e.g. `source: m
 - **One finding is a superset of another on the same line:** keep the fuller text, list both sources.
 - **Lens evidence stays attached:** a patterns finding keeps its precedent `file:line`; a rules finding keeps the rule it cites.
 - **Severity disagreement:** the higher severity, with the disagreement noted in the text.
+- **`question` / `discussion` labels:** carry the label and append `checked: <what the reviewers say they looked at>`, or `checked: nothing stated`. The shaper runs its question test on these; the note tells it where to start.
+- **Adversarial loop rejects:** only its accepted findings merge. Items it triaged Reject, Defer, or listed as residual risks are not findings and do not get a second life in the draft; residual risks go in a review-level note if they matter.
 
 After the findings, add the four verdicts so the shaper sees where reviewers disagree, and link the sweep log, conformance table and rule log by their output paths. Pass every finding through; dropping is the shaper's call.
 
@@ -81,11 +83,11 @@ Done when every line comment from the four outputs appears in `<wip>-merged-draf
 
 ## Phase 3: Shape Comments
 
-Dispatch a fresh-context shaper (`shape-review-comments`) with `<wip>-merged-draft.md`, the repo root (for `grep -n` line checks), the head SHA and branch, and the PR URL or `org/repo#number` so cross-file references become GitHub links at the head commit.
+Dispatch a fresh-context shaper (`shape-review-comments`) with `<wip>-merged-draft.md`, the repo root (for `grep -n` line checks), the head SHA and branch, and the PR URL or `org/repo#number` so cross-file references become GitHub links at the head commit. Tell it outright to run its question test on every `question` / `discussion` finding and on anything it means to label as one, and that the triage-log reason must start with the branch (`answered`, `observation`, `out of band`, `author decision`) for each.
 
 The shaper has no user channel: it returns the shaped comments and its triage log as output, posts nothing and asks nobody.
 
-Done when `<wip>-shaped-comments.md` exists and its triage log accounts for every merged-draft entry as kept, merged or dropped.
+Done when `<wip>-shaped-comments.md` exists, its triage log accounts for every merged-draft entry as kept, merged or dropped, and `<skill-dir>/scripts/check-shaped-questions.sh <wip>-shaped-comments.md` exits 0. The script is a count check, not a pairing: it fails when a triage row that posts a `question:` / `discussion:` does not start its reason with `author decision:`, or when more such comments appear than rows carrying that branch, and prints the offenders. Send those back to the shaper with the triage lines quoted; do not relabel them yourself.
 
 ## Checkpoint: Surface and Wait
 
@@ -93,6 +95,7 @@ Surface to the user:
 - The shaped comments, or the path to `<wip>-shaped-comments.md`
 - The four verdicts
 - Findings going in, how many survived triage, and the source breakdown
+- Each surviving `question:` / `discussion:` with its `author decision` line from the triage log
 
 Then wait for the user's direction. The user decides whether to post, revise or discard, and posting happens only on the user's word.
 

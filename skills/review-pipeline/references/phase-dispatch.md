@@ -31,7 +31,9 @@ between rounds, so expect the loop to terminate via "repeated findings" — that
 the normal exit here, not a failure.
 
 Focus on correctness defects, missing test coverage for new behaviour, and unsafe
-assumptions. Label each finding nit / minor / major / question.
+assumptions. Label each accepted finding nit / minor / major. Something you could
+not verify is not a finding and gets no label: per your triage rubric it is Reject
+(weak), and it belongs in the report's residual risks.
 
 Return your full findings report as your output.`,
   output: "<home>/.ai/wip/review-pipeline-<slug>-<YYYY-MM-DD>-adversarial-output.md",
@@ -119,7 +121,16 @@ PR: <pr-url-or-org/repo#number> — use this to build GitHub links for cross-fil
 
 Follow the shape-review-comments skill. You have no user channel: where the skill
 says "present for approval", return the shaped comments AND the triage log as your
-output instead. Do not post anything.`,
+output instead. Do not post anything.
+
+Run the triage rules' question test on every finding labelled question or discussion
+and on anything you intend to label question: or discussion:. Each such triage-log
+reason starts with the branch: "answered: <where>" (drop, or keep the defect at its
+evidenced severity), "observation" (label by the evidence), "out of band: <what>"
+(review-level note, not a line comment), or "author decision: <what>" (keep). The
+draft's "checked:" notes say what the reviewers already looked at; check the rest
+yourself. A question: whose log reason does not start with "author decision:" will be
+sent back.`,
   output: "<home>/.ai/wip/review-pipeline-<slug>-<YYYY-MM-DD>-shaped-comments.md",
   outputMode: "file-only"
 })

@@ -39,7 +39,7 @@ Before writing any comment, log every rule in the three files, in file order, us
 
 ## Severity
 
-Label every finding `nit:` / `minor:` / `major:` / `question:` per the profile. A `major:` is a new behavior with no test at all, or whose only test cannot fail (the profile's first blocker). An untested branch, fallback or error path inside a behavior that is otherwise tested is a `minor:`, however many there are. Everything else from these rules (duplication, dead code, comments that want to be functions, branching in tests, weak assertions, defensive code against our own code) is a `nit:` or `minor:`.
+Label every finding `nit:` / `minor:` / `major:` / `question:` per the profile. A `question:` passes the profile's answer-it-yourself check first and says what you checked. A `major:` is a new behavior with no test at all, or whose only test cannot fail (the profile's first blocker). An untested branch, fallback or error path inside a behavior that is otherwise tested is a `minor:`, however many there are. Everything else from these rules (duplication, dead code, comments that want to be functions, branching in tests, weak assertions, defensive code against our own code) is a `nit:` or `minor:`.
 
 ## Output
 

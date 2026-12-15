@@ -29,6 +29,8 @@ Apply triage rules before writing any comment text. Do not let wording decisions
 
 Produce a visible triage log (one line per finding: decision + brief reason) before moving to Step 3. This lets the user catch wrong drops before comments are written.
 
+Run the triage rules' question test on every finding labelled `question` or `discussion` and on every finding you intend to label `question:` or `discussion:`. Its log reason starts with the branch that applied (`answered: <where>`, `observation`, `out of band: <what>`, or `author decision: <what>`); a `question:` whose log reason does not start with `author decision:` is a triage error, not a wording choice.
+
 ## Step 3 — Write the comments
 
 For each surviving finding, write the comment following the voice guide (anchor line selection, hedges, closers, severity labeling are covered there).

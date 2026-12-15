@@ -78,7 +78,7 @@ If it's truly unlikely, add acknowledgment at the end:
 
 `question:` is for when you genuinely need the author to tell you something you cannot determine from the code — whether something is intentional, whether a ticket covers it, whether a simplification is safe. It is not for observations dressed up as questions.
 
-**Before proposing any `question:`, try to answer it yourself.** Check the PR description, the commit messages, linked tickets, code comments near the finding, and sibling code. If the answer is there, the question is either resolved (drop it) or becomes an observation (relabel as `minor:`/`nit:` citing what you found). Only post a `question:` you actually could not answer.
+**Before proposing any `question:`, try to answer it yourself.** Check the PR description, the commit messages, linked tickets, code comments near the finding, and sibling code. If the answer is there, the question is either resolved (drop it) or becomes an observation (relabel as `minor:`/`nit:` citing what you found). Only post a `question:` you actually could not answer. Whether it survives is decided in triage by the question test in [triage-rules.md](triage-rules.md), and the triage log names the branch; this section only governs how a surviving question reads.
 
 **Use `minor:` not `question:` when** you've spotted something that looks wrong or missing and you're just hedging the claim. "I think X is untested" is a `minor:`. "Is this intentional?" is a `question:`.
 

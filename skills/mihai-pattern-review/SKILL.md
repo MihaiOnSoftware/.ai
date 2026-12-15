@@ -30,7 +30,7 @@ Use the mihai-code-review skill for its reviewer profile only (`references/revie
 
 ## Severity
 
-Label every finding `nit:` / `minor:` / `question:` / `discussion:` / `major:` per the profile. Pattern and convention findings are nits and minors; a `major:` needs one of the profile's four blockers (for example unrelated files carried in the PR).
+Label every finding `nit:` / `minor:` / `question:` / `discussion:` / `major:` per the profile. A `question:` passes the profile's answer-it-yourself check first and says what you checked; a deviation whose reason you can infer from the code is a `nit:`/`minor:` stating that reason, not a question. Pattern and convention findings are nits and minors; a `major:` needs one of the profile's four blockers (for example unrelated files carried in the PR).
 
 ## Output
 
