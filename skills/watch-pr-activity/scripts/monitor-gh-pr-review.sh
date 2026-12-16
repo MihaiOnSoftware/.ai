@@ -80,7 +80,7 @@ if ! REVIEWER=$(gh api user --jq '.login' 2>/dev/null) || [[ -z "$REVIEWER" ]]; 
 fi
 
 if [[ "$REREVIEW" == "auto-approve" ]]; then
-  echo "Auto-approve is on for ${REPO}#${PR_NUMBER}. When new commits arrive, the agent re-reviews them. If every earlier comment you started was fixed in code (or was a nit) and nothing new beyond nits turns up, it approves as ${REVIEWER}, with an empty body, without asking. Anything else comes back to you."
+  echo "Auto-approve is on for ${REPO}#${PR_NUMBER}. When new commits arrive, the agent re-reviews them. If every comment thread you started was resolved (fixed, answered, deferred, or a nit) and nothing new beyond nits turns up, it approves as ${REVIEWER}, with an empty body, without asking. Anything else comes back to you."
 fi
 
 # ── State directory ────────────────────────────────────────────────────────────
