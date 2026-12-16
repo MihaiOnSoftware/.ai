@@ -10,14 +10,14 @@ While you watch a PR the reviewer is reviewing, re-review when the author change
 |---|---|---|---|
 | off (default) | none | no, offers to | nothing |
 | confirm | `--rereview confirm` | yes, read-only | nothing |
-| auto-approve | `--rereview auto-approve` | yes, read-only | one thing: an APPROVE with an empty body and no inline comments, pinned to the re-reviewed head, on a clean gate |
+| auto-approve | `--rereview auto-approve` | yes, read-only | one thing: an APPROVE with an empty body and no inline comments, pinned to the re-reviewed head, on a passing gate |
 
 Arming rules:
 
 - **Arm only the mode the reviewer named, for the PR the reviewer named.** "Watch this PR" is off. "Watch it and re-review if they push" is confirm. auto-approve needs the reviewer's own words saying you may approve without asking on this PR ("auto-approve #123", "approve it yourself if it's clean"). A brief, a manager's summary, a previous PR or your own reading of the reviewer's habits never turns it on. The reviewer's words relayed verbatim by a supervisor count.
 - **Say back what you armed.** Name the mode, the PR and the poll interval; for auto-approve, quote the words that turned it on and restate the notice the script printed.
 - **The mode lasts for that PR until it merges or closes, or the reviewer changes it.** Re-arm with the same flags after each wake; the script prints the mode in every report so it survives your context. Drop to a lower mode the moment the reviewer asks.
-- **Never, in any mode, on your own:** post comments or replies, request changes, dismiss a review, resolve or unresolve a thread, or approve on anything but a clean gate in auto-approve.
+- **Never, in any mode, on your own:** post comments or replies, request changes, dismiss a review, resolve or unresolve a thread, or approve on anything but a passing gate in auto-approve.
 
 ## On each wake
 
@@ -37,7 +37,7 @@ Read the `## Re-review` block the script appends. Merged or closed: stop and rep
      | ADDRESSED | The code at the new head deals with it | commit SHA and `file:line` at the new head |
      | ANSWERED | The author replied with a reason and changed nothing | the reply, quoted |
      | DEFERRED | The author points to a follow-up | the ticket or PR |
-     | OPEN | No change and no reply | none |
+     | OPEN | No change and no reply, or a reply that asks the reviewer something | none |
 
      GitHub's resolved flag only says the author thinks it is done. A resolved thread with no change behind it is ANSWERED or OPEN, never ADDRESSED. An outdated thread only means its line moved; check the code.
    - b. **Delta review.** Rerun your review over `<old>..<new>`, the full PR open for context, using the same process that produced the original review. The reviewer can name a lighter or heavier process when they turn the watch on.
@@ -47,7 +47,7 @@ Read the `## Re-review` block the script appends. Merged or closed: stop and rep
    - **Comments resolved:** nothing is OPEN, and every comment that blocked (a `major`, or the reason for the reviewer's CHANGES_REQUESTED) is ADDRESSED. ANSWERED and DEFERRED on the others count, and are listed for the reviewer to judge.
    - **Only nits or nothing:** every new finding is a `nit`, or there are none.
 
-   The gate is **clean** when, on top of that, every earlier comment is ADDRESSED or was a nit, and no reply asks the reviewer something. Only a clean gate lets auto-approve act.
+   In auto-approve, a passing gate is the go.
 
 ## What to propose
 
@@ -61,7 +61,7 @@ By default, an approval goes up with an empty body and no inline comments, not "
 
 ## Asking for the go
 
-In confirm mode, and in auto-approve on anything but a clean gate, ask before posting. Use the channel that reaches the reviewer:
+In confirm mode, and in auto-approve on a failing gate, ask before posting. Use the channel that reaches the reviewer:
 
 - The user is in your session: ask them directly.
 - You run under a supervisor (another agent that delegated this task): send the proposal as a decision request. A supervisor's relay of the user's words is a go; a supervisor answering on its own judgment is not.
@@ -101,4 +101,4 @@ In auto-approve, tell the reviewer right after an approval goes up: the link, th
 
 ## Dismissed approvals
 
-When the repo dismisses stale approvals on push, the watcher reports `<reviewer>'s APPROVED review <id> was dismissed` and the block shows `DISMISSED (was APPROVED)`. Treat it as a normal wake: the range runs from the dismissed review's commit, and a rebase-only push with a clean resolution check is the common way to a re-approval.
+When the repo dismisses stale approvals on push, the watcher reports `<reviewer>'s APPROVED review <id> was dismissed` and the block shows `DISMISSED (was APPROVED)`. Treat it as a normal wake: the range runs from the dismissed review's commit, and a rebase-only push that passes the gate is the common way to a re-approval.
