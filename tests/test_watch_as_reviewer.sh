@@ -275,6 +275,13 @@ assert "new PR review's id is listed under its heading" line_under_heading "## 1
 run_monitor
 assert "handled comments are not re-reported" [ "$STATUS" -eq 1 ]
 
+reset_state
+run_monitor
+pr_meta OPEN sha-2
+run_monitor
+assert "a report with nothing new to list has a report to check" reported "=== Actionable: owner/repo#42"
+assert_not "a report with no new comments or reviews has no ids line" reported "^ids:"
+
 # ── Dismissed reviews ─────────────────────────────────────────────────────────
 
 reset_state
