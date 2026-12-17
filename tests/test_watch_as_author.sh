@@ -109,7 +109,7 @@ reset_state() {
 OUT="$TEST_DIR/out"
 run_monitor() {
     set +e
-    PATH="$BIN:$PATH" FIX="$FIX" MONITOR_GH_PR_STATE_ROOT="$TEST_DIR/state" \
+    PATH="$BIN:$PATH" FIX="$FIX" WATCH_PR_ACTIVITY_STATE_ROOT="$TEST_DIR/state" \
         bash "$SCRIPT" owner/repo 42 > "$OUT" 2>/dev/null
     STATUS=$?
     set -e
