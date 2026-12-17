@@ -169,6 +169,12 @@ run_monitor
 assert "new PR review's id is listed under its heading" line_under_heading "## 1 new PR review(s) on owner/repo#42" "ids: 301"
 
 reset_state
+echo '[{"name":"lint","state":"COMPLETED","bucket":"fail"}]' > "$FIX/checks"
+run_monitor
+assert "a report with nothing new to list has a report to check" reported "=== Actionable: owner/repo#42"
+assert_not "a report with no new comments or reviews has no ids line" reported "^ids:"
+
+reset_state
 pr_reviews "9 COMMENTED first note"
 run_monitor
 pr_reviews "9 COMMENTED first note" "10 APPROVED"
