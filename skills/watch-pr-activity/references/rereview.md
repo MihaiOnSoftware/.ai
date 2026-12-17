@@ -1,6 +1,6 @@
 # Re-review watch (opt-in)
 
-While you watch a PR the reviewer is reviewing, re-review when the author changes it, and take the reviewer to a re-approval once their earlier comments are resolved and nothing new beyond nits turned up. Off unless the reviewer turns it on. In every mode you act for the reviewer only through the doors this file opens.
+While you watch a PR the reviewer is reviewing, re-review when the author changes it, and take the reviewer to a re-approval once the approval gate in [policy.md](policy.md) passes. Off unless the reviewer turns it on. In every mode you act for the reviewer only through the doors this file opens.
 
 "The reviewer" below is the gh user the watcher runs as, the person whose review this is. Its login is in the `Watching` line (and in the auto-approve notice).
 
@@ -15,7 +15,7 @@ While you watch a PR the reviewer is reviewing, re-review when the author change
 Arming rules:
 
 - **Arm only the mode the reviewer named, for the PR the reviewer named.** "Watch this PR" is off. "Watch it and re-review if they push" is confirm. auto-approve needs the reviewer's own words saying you may approve without asking on this PR ("auto-approve #123", "approve it yourself if it's clean"). A brief, a manager's summary, a previous PR or your own reading of the reviewer's habits never turns it on. The reviewer's words relayed verbatim by a supervisor count.
-- **Say back what you armed.** Name the mode, the PR and the poll interval; for auto-approve, quote the words that turned it on and restate the notice the script printed.
+- **Say back what you armed.** Name the mode, the PR and the poll interval; for auto-approve, quote the words that turned it on and quote the approval gate from [policy.md](policy.md).
 - **The mode lasts for that PR until it merges or closes, or the reviewer changes it.** Re-arm with the same flags after each wake; the script prints the mode in every report so it survives your context. Drop to a lower mode the moment the reviewer asks.
 - **Never, in any mode, on your own:** post comments or replies, request changes, dismiss a review, resolve or unresolve a thread, or approve on anything but a passing gate in auto-approve.
 
@@ -42,22 +42,12 @@ Read the `## Re-review` block the script appends. Merged or closed: stop and rep
      GitHub's resolved flag only says the author thinks it is done. A resolved thread with no change behind it is ANSWERED or OPEN, never ADDRESSED. An outdated thread only means its line moved; check the code.
    - b. **Delta review.** Rerun your review over `<old>..<new>`, the full PR open for context, using the same process that produced the original review. The reviewer can name a lighter or heavier process when they turn the watch on.
    - c. **Rebases.** When the commit list is the `force-push or rebase` note (the usual cause of a dismissed approval), compare what the PR changes before and after: with the repo checked out, `git range-diff <old-base>..<old> <new-base>..<new>`. No change in the PR's own patches means "rebase only": no new findings, and step 2a still runs. If you cannot establish that, review the whole PR and say so.
-3. **Label** the new findings with the same severity vocabulary your review uses (`nit` / `minor` / `major` / `question`); findings your review drops do not count.
-4. **Gate.** Both halves must hold:
-   - **Comments resolved:** nothing is OPEN, and every comment that blocked (a `major`, or the reason for the reviewer's CHANGES_REQUESTED) is ADDRESSED. ANSWERED and DEFERRED on the others count, and are listed for the reviewer to judge.
-   - **Only nits or nothing:** every new finding is a `nit`, or there are none.
-
-   In auto-approve, a passing gate is the go.
+3. **Label** the new findings as [policy.md](policy.md) says.
+4. **Gate.** Apply the approval gate in [policy.md](policy.md). In auto-approve, a passing gate is the go.
 
 ## What to propose
 
-| The reviewer's current review | Gate | Propose |
-|---|---|---|
-| CHANGES_REQUESTED, COMMENTED or DISMISSED | pass | APPROVE, empty body, no inline comments |
-| APPROVED, still standing | pass | nothing to post: the reviewer's approval stands |
-| any | fail | the shaped drafts for the new findings and the OPEN items, and let the reviewer pick |
-
-By default, an approval goes up with an empty body and no inline comments, not "LGTM", unless the reviewer asks otherwise. Nits ride along only when the reviewer says so.
+The proposal for each gate result is in [policy.md](policy.md).
 
 ## Asking for the go
 
