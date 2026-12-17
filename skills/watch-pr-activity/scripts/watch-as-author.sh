@@ -193,6 +193,10 @@ count_lines() {
   echo "$s" | wc -l | tr -d ' '
 }
 
+ids_line() {
+  printf 'ids: %s' "$(echo "$1" | sort -n | paste -sd, - | sed 's/,/, /g')"
+}
+
 echo "[$(now)] Watching ${REPO}#${PR_NUMBER} every ${INTERVAL}s. Ctrl+C to stop." >&2
 
 print_summary_and_exit() {
@@ -271,6 +275,7 @@ while true; do
   if [[ -n "$NEW_REGULAR" ]]; then
     N=$(count_lines "$NEW_REGULAR")
     SUMMARY+=("## ${N} new PR comment(s) on ${REPO}#${PR_NUMBER}")
+    SUMMARY+=("$(ids_line "$NEW_REGULAR")")
     SUMMARY+=("")
     cp "$CURRENT_REGULAR_TMP" "$REGULAR_IDS_FILE"
     ACTIONABLE=true

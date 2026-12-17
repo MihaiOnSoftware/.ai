@@ -116,6 +116,7 @@ run_monitor() {
 }
 
 reported() { grep -q "$1" "$OUT"; }
+line_under_heading() { grep -A1 -F "$1" "$OUT" | grep -qxF "$2"; }
 
 echo "watch-as-author.sh"
 echo ""
@@ -131,6 +132,7 @@ echo 101 > "$FIX/regular"
 run_monitor
 assert "empty baseline: first comment is reported" [ "$STATUS" -eq 0 ]
 assert "empty baseline: count is 1" reported "1 new PR comment(s)"
+assert "empty baseline: the new comment's id is listed under its heading" line_under_heading "## 1 new PR comment(s) on owner/repo#42" "ids: 101"
 
 # ── Comments: non-empty baseline ──────────────────────────────────────────────
 
