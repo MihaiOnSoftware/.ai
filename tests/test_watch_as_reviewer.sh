@@ -282,6 +282,13 @@ run_monitor
 assert "unsorted mixed-width inline comment ids are listed numerically sorted and comma-separated" line_under_heading "## 3 new inline review comment(s) on owner/repo#42" "ids: 9, 10, 100"
 
 reset_state
+echo 7 > "$FIX/review"
+run_monitor
+printf '7\n9\n' > "$FIX/review"
+run_monitor
+assert "baseline inline review comment ids are not listed on the ids line" line_under_heading "## 1 new inline review comment(s) on owner/repo#42" "ids: 9"
+
+reset_state
 run_monitor
 pr_meta OPEN sha-2
 run_monitor
