@@ -145,6 +145,7 @@ echo ""
 reset_state
 run_monitor
 assert "baseline: first run is idle" [ "$STATUS" -eq 1 ]
+assert "state directory is named after the skill and the reviewer role" [ -d "$TEST_DIR/state/watch-pr-activity-reviewer-owner-repo-42" ]
 
 # ── Merge / close ─────────────────────────────────────────────────────────────
 

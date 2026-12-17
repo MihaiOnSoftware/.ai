@@ -29,7 +29,7 @@ Exits 0 with a human-readable summary when something actionable occurs:
   • A review by <reviewer> is dismissed
   • New PR comments, inline review comments, or PR reviews appear
 
-State is stored in $MONITOR_GH_PR_STATE_ROOT/monitor-gh-pr-review-<slug>-<pr>/
+State is stored in $MONITOR_GH_PR_STATE_ROOT/watch-pr-activity-reviewer-<slug>-<pr>/
 (default root: /tmp). Delete that directory to reset the baseline (so existing
 comments are re-reported on next run).
 EOF
@@ -85,7 +85,7 @@ fi
 
 # ── State directory ────────────────────────────────────────────────────────────
 SLUG=$(printf '%s' "$REPO" | tr '/' '-')
-STATE_DIR="${MONITOR_GH_PR_STATE_ROOT:-/tmp}/monitor-gh-pr-review-${SLUG}-${PR_NUMBER}"
+STATE_DIR="${MONITOR_GH_PR_STATE_ROOT:-/tmp}/watch-pr-activity-reviewer-${SLUG}-${PR_NUMBER}"
 mkdir -p "$STATE_DIR"
 
 REGULAR_IDS_FILE="$STATE_DIR/regular_ids"
