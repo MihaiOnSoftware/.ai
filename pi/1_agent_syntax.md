@@ -8,7 +8,7 @@ When spawning agents, use `provider/model` format. Map from tier to model string
 | Sonnet | `anthropic/claude-sonnet-5-5` |
 | GPT-6.1 | `openai-codex/gpt-6.1-sol` |
 | Opus | `anthropic/claude-opus-5-5` |
-| Fable | `anthropic/claude-fable-5-1` |
+| Fable | `anthropic/claude-fable-5-2` |
 
 In agent frontmatter (`agents/*.md`):
 ```yaml
