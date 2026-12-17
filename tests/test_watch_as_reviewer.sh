@@ -136,6 +136,7 @@ run_monitor() {
 }
 
 reported() { grep -q "$1" "$OUT"; }
+line_under_heading() { grep -A1 -F "$1" "$OUT" | grep -qxF "$2"; }
 
 echo "watch-as-reviewer.sh"
 echo ""
@@ -265,6 +266,7 @@ echo 7 > "$FIX/review"
 pr_reviews "9 other COMMENTED sha-1"
 run_monitor
 assert "new PR comment is reported" reported "1 new PR comment(s)"
+assert "new PR comment's id is listed under its heading" line_under_heading "## 1 new PR comment(s) on owner/repo#42" "ids: 102"
 assert "new inline review comment is reported" reported "1 new inline review comment(s)"
 assert "new PR review is reported" reported "1 new PR review(s)"
 
