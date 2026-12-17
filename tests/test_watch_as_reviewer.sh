@@ -277,6 +277,12 @@ assert "handled comments are not re-reported" [ "$STATUS" -eq 1 ]
 
 reset_state
 run_monitor
+printf '100\n9\n10\n' > "$FIX/review"
+run_monitor
+assert "unsorted mixed-width inline comment ids are listed numerically sorted and comma-separated" line_under_heading "## 3 new inline review comment(s) on owner/repo#42" "ids: 9, 10, 100"
+
+reset_state
+run_monitor
 pr_meta OPEN sha-2
 run_monitor
 assert "a report with nothing new to list has a report to check" reported "=== Actionable: owner/repo#42"
