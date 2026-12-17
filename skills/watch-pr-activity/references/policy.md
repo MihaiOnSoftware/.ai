@@ -40,7 +40,7 @@ Label each new finding with the same severity vocabulary your review uses: `nit`
 
 Both halves must hold:
 
-- **Comments resolved:** nothing is OPEN, and every comment that blocked (a `major`, or the reason for the reviewer's CHANGES_REQUESTED) is ADDRESSED. ANSWERED and DEFERRED on the others count, and are listed for the reviewer to judge.
+- **Comments resolved:** nothing is OPEN except a `nit` the author left untouched, and every comment that blocked (a `major`, or the reason for the reviewer's CHANGES_REQUESTED) is ADDRESSED. ANSWERED and DEFERRED on the others count. Untouched nits and the ANSWERED and DEFERRED comments are listed for the reviewer to judge.
 - **Only nits or nothing:** every new finding is a `nit`, or there are none.
 
 The four statuses and their evidence are defined in [rereview.md](rereview.md).
