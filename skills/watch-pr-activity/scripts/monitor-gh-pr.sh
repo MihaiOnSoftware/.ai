@@ -24,7 +24,7 @@ Exits 0 with a human-readable summary when something actionable occurs:
   • New PR comments appear
   • New inline review comments appear
 
-State is stored in $MONITOR_GH_PR_STATE_ROOT/monitor-gh-pr-<slug>-<pr>/ (default
+State is stored in $MONITOR_GH_PR_STATE_ROOT/watch-pr-activity-author-<slug>-<pr>/ (default
 root: /tmp). Delete that directory to reset the comment baseline (so existing
 comments are re-reported on next run). A new push clears the stored CI line;
 the PR line carries over.
@@ -63,7 +63,7 @@ done
 
 # ── State directory ────────────────────────────────────────────────────────────
 SLUG=$(printf '%s' "$REPO" | tr '/' '-')
-STATE_DIR="${MONITOR_GH_PR_STATE_ROOT:-/tmp}/monitor-gh-pr-${SLUG}-${PR_NUMBER}"
+STATE_DIR="${MONITOR_GH_PR_STATE_ROOT:-/tmp}/watch-pr-activity-author-${SLUG}-${PR_NUMBER}"
 mkdir -p "$STATE_DIR"
 
 REGULAR_IDS_FILE="$STATE_DIR/regular_ids"

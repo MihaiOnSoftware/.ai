@@ -125,6 +125,7 @@ echo ""
 reset_state
 run_monitor
 assert "empty baseline: first run is idle" [ "$STATUS" -eq 1 ]
+assert "state directory is named after the skill and the author role" [ -d "$TEST_DIR/state/watch-pr-activity-author-owner-repo-42" ]
 
 echo 101 > "$FIX/regular"
 run_monitor
