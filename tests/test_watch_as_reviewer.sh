@@ -270,6 +270,7 @@ assert "new PR comment's id is listed under its heading" line_under_heading "## 
 assert "new inline review comment is reported" reported "1 new inline review comment(s)"
 assert "new inline review comment's id is listed under its heading" line_under_heading "## 1 new inline review comment(s) on owner/repo#42" "ids: 7"
 assert "new PR review is reported" reported "1 new PR review(s)"
+assert "new PR review's id is listed under its heading" line_under_heading "## 1 new PR review(s) on owner/repo#42" "ids: 9"
 
 run_monitor
 assert "handled comments are not re-reported" [ "$STATUS" -eq 1 ]

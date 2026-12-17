@@ -411,6 +411,7 @@ while true; do
   if [[ -n "$NEW_PR_REVIEWS" ]]; then
     N=$(count_lines "$NEW_PR_REVIEWS")
     SUMMARY+=("## ${N} new PR review(s) on ${REPO}#${PR_NUMBER}")
+    SUMMARY+=("$(ids_line "$NEW_PR_REVIEWS")")
     SUMMARY+=("")
     cp "$CURRENT_PR_REVIEWS_TMP" "$PR_REVIEWS_IDS_FILE"
     ACTIONABLE=true
