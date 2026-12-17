@@ -1,18 +1,18 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# monitor-gh-pr-review.sh
+# watch-as-reviewer.sh
 # Reviewer-side watcher: poll a PR you are REVIEWING (not authoring) for events
 # that need the reviewer's attention. Exits 0 with a summary on the first one.
 #
-# Usage: monitor-gh-pr-review.sh <REPO> <PR_NUMBER> [--interval <seconds>] [--rereview <mode>]
+# Usage: watch-as-reviewer.sh <REPO> <PR_NUMBER> [--interval <seconds>] [--rereview <mode>]
 
 usage() {
   cat >&2 <<'EOF'
-Usage: monitor-gh-pr-review.sh <REPO> <PR_NUMBER> [--interval <seconds>] [--rereview <mode>]
+Usage: watch-as-reviewer.sh <REPO> <PR_NUMBER> [--interval <seconds>] [--rereview <mode>]
 
 Monitor a PR you are REVIEWING for events that need reviewer attention.
-For a PR you authored, use monitor-gh-pr.sh instead — it watches CI.
+For a PR you authored, use watch-as-author.sh instead — it watches CI.
 
 Arguments:
   REPO        Repository in owner/repo format (e.g. MaintainX/maintainx)
@@ -143,7 +143,7 @@ fetch_pr_reviews() {
 }
 
 # No body filter here: a bodyless COMMENTED review still counts, unlike in
-# monitor-gh-pr.sh, which only skips those.
+# watch-as-author.sh, which only skips those.
 review_ids() { echo "$1" | jq -r '.[].id'; }
 
 # "<id> <state>" per review by the watched reviewer. A dismissal keeps the id

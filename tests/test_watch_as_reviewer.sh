@@ -3,7 +3,7 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-SCRIPT="${WATCH_REVIEWER_SCRIPT:-$SCRIPT_DIR/../skills/watch-pr-activity/scripts/monitor-gh-pr-review.sh}"
+SCRIPT="${WATCH_REVIEWER_SCRIPT:-$SCRIPT_DIR/../skills/watch-pr-activity/scripts/watch-as-reviewer.sh}"
 
 PASS=0
 FAIL=0
@@ -137,7 +137,7 @@ run_monitor() {
 
 reported() { grep -q "$1" "$OUT"; }
 
-echo "monitor-gh-pr-review.sh"
+echo "watch-as-reviewer.sh"
 echo ""
 
 # ── Baseline ──────────────────────────────────────────────────────────────────

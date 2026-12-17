@@ -2,7 +2,7 @@
 
 What each event should and should not do, for telling a real bug from expected behaviour.
 
-- **State** lives in `/tmp/monitor-gh-pr-<slug>-<pr>/` (author) and `/tmp/monitor-gh-pr-review-<slug>-<pr>/` (reviewer); `MONITOR_GH_PR_STATE_ROOT` overrides the root. Deleting the directory resets the baseline, so the next run re-reports existing events.
+- **State** lives in `/tmp/watch-pr-activity-author-<slug>-<pr>/` (author) and `/tmp/watch-pr-activity-reviewer-<slug>-<pr>/` (reviewer); `WATCH_PR_ACTIVITY_STATE_ROOT` overrides the root. Deleting the directory resets the baseline, so the next run re-reports existing events.
 - **The first run records a baseline** without reporting it: existing comments and reviews, and in reviewer mode the head, the requested reviewers and the reviewer's review states. Only changes after that fire.
 - **One event per run.** The watcher exits on the first actionable poll; re-arming starts the next watch from the saved baseline.
 - **Status lines** (author): `CI: P passed, F failing (names), C cancelled (names), S skipped, W pending of T checks`, with ` (G awaiting manual approval)` when manual gates exist, or `CI: no checks`; and `PR: <mergeStateStatus>, review <reviewDecision>`, with `none` when the decision is empty.

@@ -3,7 +3,7 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-SCRIPT="${WATCH_AUTHOR_SCRIPT:-$SCRIPT_DIR/../skills/watch-pr-activity/scripts/monitor-gh-pr.sh}"
+SCRIPT="${WATCH_AUTHOR_SCRIPT:-$SCRIPT_DIR/../skills/watch-pr-activity/scripts/watch-as-author.sh}"
 
 PASS=0
 FAIL=0
@@ -117,7 +117,7 @@ run_monitor() {
 
 reported() { grep -q "$1" "$OUT"; }
 
-echo "monitor-gh-pr.sh"
+echo "watch-as-author.sh"
 echo ""
 
 # ── Comments: empty baseline ──────────────────────────────────────────────────

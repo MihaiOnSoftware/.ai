@@ -1,6 +1,6 @@
 # Addressing an author-mode wake
 
-What to do each time `monitor-gh-pr.sh` reports on a PR you authored, until the PR is done. If whoever started the watch set a different stop point (a time cap, report-only), theirs wins.
+What to do each time `watch-as-author.sh` reports on a PR you authored, until the PR is done. If whoever started the watch set a different stop point (a time cap, report-only), theirs wins.
 
 ## Comments and reviews
 

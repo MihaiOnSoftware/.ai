@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# monitor-gh-pr.sh
+# watch-as-author.sh
 # Poll a GitHub PR for CI status changes and new comments.
 # Exits 0 with a summary on the first actionable event.
 #
-# Usage: monitor-gh-pr.sh <REPO> <PR_NUMBER> [--interval <seconds>]
+# Usage: watch-as-author.sh <REPO> <PR_NUMBER> [--interval <seconds>]
 
 usage() {
   cat >&2 <<'EOF'
-Usage: monitor-gh-pr.sh <REPO> <PR_NUMBER> [--interval <seconds>]
+Usage: watch-as-author.sh <REPO> <PR_NUMBER> [--interval <seconds>]
 
 Monitor a GitHub PR for CI and PR status changes, new comments, and merge/close.
 
