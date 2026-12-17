@@ -7,4 +7,4 @@ A `watch-pr-activity` re-review wake runs this pipeline on the author's new comm
 - **Phase 2** appends the resolution table to the merged draft unchanged. The shaper drops findings the earlier review already made.
 - **The checkpoint** surfaces the resolution table, the shaped delta comments and the gate result, and asks for the go the way watch-pr-activity's `references/rereview.md` says. The gate and the default proposal for each result are in watch-pr-activity's `references/policy.md`.
 
-Everything else, including "nothing is posted without the user's go" (except the one approval an armed auto-approve may post, as that file says), is unchanged.
+Everything else, including "nothing is posted without the user's go" (except the one approval an armed auto-approve may post, as watch-pr-activity's `references/rereview.md` says), is unchanged.
