@@ -472,8 +472,8 @@ reset_state
 run_monitor --rereview auto-approve
 assert "an auto-approve launch announces it on stdout, naming the PR and the approver" \
     grep -q "Auto-approve is on for owner/repo#42.*approves as mihai" "$OUT"
-assert "the auto-approve launch notice counts fixed, answered, deferred and nit threads as resolved" \
-    grep -qF "resolved (fixed, answered, deferred, or a nit)" "$OUT"
+assert "the auto-approve launch notice points at the approval gate in references/policy.md instead of stating the rule" \
+    bash -c "grep -qF 'the approval gate in references/policy.md' \"\$1\" && ! grep -qF 'resolved (fixed, answered, deferred, or a nit)' \"\$1\"" _ "$OUT"
 
 reset_state
 run_monitor --rereview confirm
