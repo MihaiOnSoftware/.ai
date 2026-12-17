@@ -144,6 +144,7 @@ assert "existing comments are not re-reported" [ "$STATUS" -eq 1 ]
 printf '101\n102\n103\n' > "$FIX/regular"
 run_monitor
 assert "only the new comment is counted" reported "1 new PR comment(s)"
+assert "baseline PR comment ids are not listed on the ids line" line_under_heading "## 1 new PR comment(s) on owner/repo#42" "ids: 103"
 
 reset_state
 echo 7 > "$FIX/review"
@@ -153,6 +154,7 @@ echo 8 >> "$FIX/review"
 pr_reviews "9 COMMENTED first note" "10 COMMENTED second note"
 run_monitor
 assert "new inline review comment is reported" reported "1 new inline review comment(s)"
+assert "baseline inline review comment ids are not listed on the ids line" line_under_heading "## 1 new inline review comment(s) on owner/repo#42" "ids: 8"
 assert "new PR review is reported" reported "1 new PR review(s)"
 
 reset_state
