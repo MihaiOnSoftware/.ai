@@ -69,7 +69,7 @@ In confirm mode, and in auto-approve on a failing gate, ask before posting. Use 
 
 The question stands on its own:
 
-```
+```text
 owner/repo#123 re-reviewed <old>..<new> (head <new>), mode: confirm
 Earlier comments by the reviewer: 4 ADDRESSED, 1 ANSWERED, 0 OPEN
   ANSWERED  src/a.ts:40  "kept the cast, the type comes from the generated client"

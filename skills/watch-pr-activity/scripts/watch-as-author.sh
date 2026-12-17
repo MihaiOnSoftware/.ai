@@ -25,8 +25,8 @@ Exits 0 with a human-readable summary when something actionable occurs:
   • New inline review comments appear
 
 State is stored in $WATCH_PR_ACTIVITY_STATE_ROOT/watch-pr-activity-author-<slug>-<pr>/ (default
-root: /tmp). Delete that directory to reset the comment baseline (so existing
-comments are re-reported on next run). A new push clears the stored CI line;
+root: /tmp). Stop the watcher, then delete that directory to start a new baseline
+(existing comments are not re-reported). A new push clears the stored CI line;
 the PR line carries over.
 EOF
   exit 1

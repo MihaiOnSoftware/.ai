@@ -30,8 +30,8 @@ Exits 0 with a human-readable summary when something actionable occurs:
   • New PR comments, inline review comments, or PR reviews appear
 
 State is stored in $WATCH_PR_ACTIVITY_STATE_ROOT/watch-pr-activity-reviewer-<slug>-<pr>/
-(default root: /tmp). Delete that directory to reset the baseline (so existing
-comments are re-reported on next run).
+(default root: /tmp). Stop the watcher, then delete that directory to start a new
+baseline (existing comments are not re-reported).
 EOF
   exit 1
 }

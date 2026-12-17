@@ -26,7 +26,7 @@ gh api graphql -f query='mutation { resolveReviewThread(input: { threadId: "<thr
 
 ## CI
 
-Read the CI and PR lines and judge what they need. On a failing check, read its log (`gh run view <run-id> --log-failed`). If this PR caused it, fix it like a non-controversial comment. If it looks unrelated or flaky, tell the user instead of changing code for it.
+Read the CI and PR lines and judge what they need. On a failing check, find it with `gh pr checks <n> --repo <repo> --json name,state,link`. For a GitHub Actions check, read its log with `gh run view <run-id> --repo <repo> --log-failed`. A check that is not on Actions has no run; follow its link. If this PR caused it, fix it like a non-controversial comment. If it looks unrelated or flaky, tell the user instead of changing code for it.
 
 ## Re-requesting review
 
