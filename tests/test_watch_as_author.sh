@@ -164,6 +164,13 @@ assert "new inline review comments' ids are listed ascending on one line under t
 reset_state
 pr_reviews "9 COMMENTED first note"
 run_monitor
+pr_reviews "9 COMMENTED first note" "301 COMMENTED second note"
+run_monitor
+assert "new PR review's id is listed under its heading" line_under_heading "## 1 new PR review(s) on owner/repo#42" "ids: 301"
+
+reset_state
+pr_reviews "9 COMMENTED first note"
+run_monitor
 pr_reviews "9 COMMENTED first note" "10 APPROVED"
 run_monitor
 assert "new bodyless approval is reported" reported "1 new PR review(s)"
