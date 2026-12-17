@@ -287,6 +287,7 @@ while true; do
   if [[ -n "$NEW_REVIEW" ]]; then
     N=$(count_lines "$NEW_REVIEW")
     SUMMARY+=("## ${N} new inline review comment(s) on ${REPO}#${PR_NUMBER}")
+    SUMMARY+=("$(ids_line "$NEW_REVIEW")")
     SUMMARY+=("")
     cp "$CURRENT_REVIEW_TMP" "$REVIEW_IDS_FILE"
     ACTIONABLE=true

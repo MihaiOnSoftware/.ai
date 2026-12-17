@@ -156,6 +156,12 @@ assert "new inline review comment is reported" reported "1 new inline review com
 assert "new PR review is reported" reported "1 new PR review(s)"
 
 reset_state
+run_monitor
+printf '202\n201\n' > "$FIX/review"
+run_monitor
+assert "new inline review comments' ids are listed ascending on one line under their heading" line_under_heading "## 2 new inline review comment(s) on owner/repo#42" "ids: 201, 202"
+
+reset_state
 pr_reviews "9 COMMENTED first note"
 run_monitor
 pr_reviews "9 COMMENTED first note" "10 APPROVED"
