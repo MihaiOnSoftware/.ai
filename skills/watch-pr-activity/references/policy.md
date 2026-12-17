@@ -28,7 +28,7 @@ The watch stops, and the agent reports, once all three hold or the PR merges or 
 - no unresolved review threads
 - nothing in the CI and PR lines you judge blocking
 
-If whoever started the watch set a different stop point (a time cap, report-only), theirs wins.
+If the user, or whoever started the watch, set a different stop point (a time cap, report-only), theirs wins.
 
 ## As reviewer
 
