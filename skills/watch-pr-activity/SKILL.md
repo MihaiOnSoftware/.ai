@@ -1,6 +1,6 @@
 ---
 name: watch-pr-activity
-description: Watches one GitHub PR in the background and reports what needs attention. As author it reports CI and PR status as facts, merge conflicts, new comments and reviews; it fixes clear comments and CI the PR broke and brings disagreements to the user. As reviewer it reports merge or close, new commits, requested-reviewer changes, dismissed reviews, new comments and reviews, and changes to the reviewer's own threads; with opt-in re-review it posts only on the reviewer's go or an auto-approve they armed for this PR. Use for "watch my PR", "tell me when CI is done", "tell me when they push or reply", "re-review if changes come in". Not for an initial code review. If the goal is to get a MaintainX monorepo PR to green CI by fixing checks, use gh-pr-monitoring instead.
+description: 'Watches one GitHub PR in the background, as author or as reviewer, and wakes the agent when something changes: CI or PR status, comments, reviews, pushes, merge or close. As author it also addresses clear comments and CI the PR broke; as reviewer it can re-review new commits when asked. Use for "watch my PR", "tell me when CI is done", "tell me when they push or reply", "re-review if changes come in". Not for an initial code review. If the goal is to get a MaintainX monorepo PR to green CI by fixing checks, use gh-pr-monitoring instead.'
 compatibility: Bash, an authenticated GitHub CLI (gh), jq, and a background facility that wakes the agent when a command exits.
 metadata:
   category: github
