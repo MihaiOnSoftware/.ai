@@ -268,6 +268,7 @@ run_monitor
 assert "new PR comment is reported" reported "1 new PR comment(s)"
 assert "new PR comment's id is listed under its heading" line_under_heading "## 1 new PR comment(s) on owner/repo#42" "ids: 102"
 assert "new inline review comment is reported" reported "1 new inline review comment(s)"
+assert "new inline review comment's id is listed under its heading" line_under_heading "## 1 new inline review comment(s) on owner/repo#42" "ids: 7"
 assert "new PR review is reported" reported "1 new PR review(s)"
 
 run_monitor
