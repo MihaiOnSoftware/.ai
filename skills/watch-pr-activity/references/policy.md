@@ -1,6 +1,6 @@
 # Policy: defaults for judgement calls
 
-These are the skill's defaults for judgement calls. To change them, edit this file in your own copy of the skill. No other file and no script restates them.
+The skill's defaults for judgement calls, as author and as reviewer.
 
 ## As author
 
@@ -18,7 +18,7 @@ If this PR caused a failing check, fix it like a non-controversial comment. If i
 ### Re-requesting review
 
 - Once every comment is addressed (fixed and resolved, or settled by the user) and the PR is not approved, re-request review from the reviewers who commented.
-- When a push or a rebase dismisses an approval, re-request that reviewer too. The command is in [address-comments.md](address-comments.md).
+- When a push or a rebase dismisses an approval, re-request that reviewer too. The command is in `address-comments.md`.
 
 ### Stop rule
 
@@ -43,7 +43,7 @@ Both halves must hold:
 - **Comments resolved:** nothing is OPEN except a `nit` the author left untouched, and every comment that blocked (a `major`, or the reason for the reviewer's CHANGES_REQUESTED) is ADDRESSED. ANSWERED and DEFERRED on the others count. Untouched nits and the ANSWERED and DEFERRED comments are listed for the reviewer to judge.
 - **Only nits or nothing:** every new finding is a `nit`, or there are none.
 
-The four statuses and their evidence are defined in [rereview.md](rereview.md).
+The four statuses and their evidence are defined in `rereview.md`.
 
 ### What to propose
 

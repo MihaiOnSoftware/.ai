@@ -1,10 +1,10 @@
 # Addressing an author-mode wake
 
-What to do each time `watch-as-author.sh` reports on a PR you authored, until the stop rule in [policy.md](policy.md) is met.
+What to do each time `watch-as-author.sh` reports on a PR you authored, until the stop rule in `policy.md` is met.
 
 ## Comments and reviews
 
-Read every new comment and review, including bots. Sort each one by the rules in [policy.md](policy.md).
+Read every new comment and review, including bots. Sort each one by the rules in `policy.md`.
 
 The wake report lists the ids of what is new under each count (`ids: 101, 102`). Fetch exactly those ids with `gh api` GET calls (`<repo>` is `owner/repo`):
 
@@ -45,7 +45,7 @@ The matching thread's `id` is the `<thread-id>` to resolve. If `hasNextPage` is 
 1. Read the CI and PR lines and judge what they need.
 2. On a failing check, find it with `gh pr checks <n> --repo <repo> --json name,state,link`.
 3. For a GitHub Actions check, read its log with `gh run view <run-id> --repo <repo> --log-failed`. A check that is not on Actions has no run; follow its link.
-4. Apply the rule for failing checks in [policy.md](policy.md).
+4. Apply the rule for failing checks in `policy.md`.
 
 ## Re-requesting review
 
@@ -55,8 +55,8 @@ Check the state after each push and on each wake:
 gh pr view <n> --repo <repo> --json reviewDecision,latestReviews,reviewRequests
 ```
 
-When [policy.md](policy.md) says to re-request review from a reviewer, run `gh pr edit <n> --repo <repo> --add-reviewer <login>`. A push or a rebase that dismisses an approval shows as `DISMISSED` where `latestReviews` had `APPROVED`.
+When `policy.md` says to re-request review from a reviewer, run `gh pr edit <n> --repo <repo> --add-reviewer <login>`. A push or a rebase that dismisses an approval shows as `DISMISSED` where `latestReviews` had `APPROVED`.
 
 ## Re-arm until done
 
-Re-arm the watcher after every wake until the stop rule in [policy.md](policy.md) is met.
+Re-arm the watcher after every wake until the stop rule in `policy.md` is met.
